@@ -96,7 +96,7 @@ table.lt th{background:#ede9fe;color:#3b0764}table.lt td{border-color:#ddd6fe;co
 <main id="v"></main></div></div>
 <div id="np" hidden><div class="npc"><div class="ch"><h2>🔔 الإشعارات</h2><button class="bt s" onclick="$('np').hidden=true">✖ إغلاق</button></div><button class="bt b" onclick="askNotif()" style="margin-bottom:10px">📲 تفعيل إشعارات الجهاز</button><div id="nl"></div></div></div>
 <div id="sheet"></div><div id="toast" hidden></div>
-<script src="https://huzt99.github.io/outandin/face-api.min.js"></script>
+<script src="face-api.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -134,9 +134,9 @@ function weekDays(y,m,w){const s=D(y,m,1-D(y,m,1).getUTCDay()+7*(w-1));return[0,
 const T0=new Date(today()+"T00:00:00Z");let V={y:T0.getUTCFullYear(),m:T0.getUTCMonth(),w:Math.floor((T0.getUTCDate()-1+D(T0.getUTCFullYear(),T0.getUTCMonth(),1).getUTCDay())/7)+1};
 V.d=T0.getUTCDay()<5?T0.getUTCDay():0;
 // ===== الإجازات =====
-const KIND={daily:"يومية",hourly:"زمنية (ساعات)",sick:"مرضية",annual:"استحقاق سنوية",unpaid:"سنة بدون راتب",seven:"7 أيام"},DAYS={seven:7};
+const KIND={daily:"يومية",hourly:"زمنية (ساعات)",sick:"مرضية",annual:"استحقاق سنوية",unpaid:"سنة بدون راتب",seven:"7 أيام"},DAYS={seven:7,unpaid:365};
 const lvDays=l=>l.kind=="hourly"?1:l.kind=="seven"?7:l.kind=="unpaid"?365:(l.amt||1);
-const lvOn=(eid,d)=>S.lv.find(l=>l.eid==eid&&l.date<=d&&d<=addD(l.date,lvDays(l)-1));
+const lvOn=(eid,d)=>S.lv.find(l=>l.kind!="hourly"&&l.eid==eid&&l.date<=d&&d<=addD(l.date,lvDays(l)-1));
 const isHol=d=>S.hol.some(h=>h.id==d);
 function used(eid,m){let d=0;S.lv.filter(l=>l.eid==eid&&l.date.slice(0,7)==m&&(l.kind=="daily"||l.kind=="hourly")).forEach(l=>d+=l.kind=="hourly"?l.amt/3:l.amt);return d}
 const bal=(eid,m=today().slice(0,7))=>4-used(eid,m);
@@ -155,7 +155,7 @@ else{title="الملاحظات والمطالعات";heads=["التاريخ","ا
 return{title,heads,rows,recs}}
 function paperHTML(t,edit){const d=repData(t);return `<div class="paper"><div class="pk">🏛️ قائمقامية قضاء السماوة</div><h2>${d.title}</h2><div class="sub">الفترة: ${PL[PER[t]]} · تاريخ الطباعة: ${today()} ${nowT()} · أعدّه: ${esc(role)}</div><table><tr><th>#</th>${d.heads.map(h=>`<th>${h}</th>`).join("")}${edit?"<th></th>":""}</tr>${d.rows.map((r,i)=>`<tr><td>${i+1}</td>${r.map(c=>`<td>${esc(c)}</td>`).join("")}${edit?`<td><button class="bt d" onclick="del('notes','${d.recs[i].id}');go('nt')">حذف</button></td>`:""}</tr>`).join("")||`<tr><td colspan="9">لا توجد سجلات</td></tr>`}</table>${sigs()}</div>`}
 let SH_LAND=false,SH_NAME="report";
-function openSheet(h,land,name){SH_LAND=!!land;SH_NAME=name;const e=$("sheet");e.innerHTML=`<div class="pbar"><button class="bt b" onclick="window.print()">🖨️ طباعة</button><button class="bt gr" onclick="savePDF()">📄 حفظ PDF / مشاركة</button><button class="bt rd" onclick="closeSheet()">✖ إغلاق</button></div>`+h;e.classList.toggle("land",!!land);e.classList.add("open");e.scrollTop=0}
+function openSheet(h,land,name){SH_LAND=!!land;SH_NAME=name;const e=$("sheet");e.innerHTML=`<div class="pbar">${isNat()?"":'<button class="bt b" onclick="window.print()">🖨️ طباعة</button>'}<button class="bt gr" onclick="savePDF()">📄 حفظ PDF / مشاركة</button><button class="bt rd" onclick="closeSheet()">✖ إغلاق</button></div>`+h;e.classList.toggle("land",!!land);e.classList.add("open");e.scrollTop=0}
 function closeSheet(){const e=$("sheet");e.classList.remove("open");e.innerHTML=""}
 async function savePDF(){const el=document.querySelector("#sheet .paper");if(!el)return;toast("جارٍ إنشاء PDF...",8000);
 try{const W0=SH_LAND?1123:794,w=document.createElement("div");w.style.cssText="position:absolute;left:-10000px;top:0;width:"+W0+"px;background:#fff";const cl=el.cloneNode(true);cl.style.cssText="width:100%;min-width:0;max-width:none;margin:0;box-shadow:none;border-radius:0";w.appendChild(cl);document.body.appendChild(w);
@@ -229,7 +229,7 @@ function fileSig(i){const f=i.files[0];if(!f)return;const im=new Image();im.onlo
 async function startCam(){const m=$("fm");try{if(!navigator.mediaDevices)throw{name:"NoHttps"};stopCam();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});const v=$("vid");v.srcObject=stream;v.setAttribute("playsinline","");await v.play();m.textContent="الكاميرا تعمل ✔"}catch(e){stream=null;m.textContent={NotAllowedError:"الكاميرا محجوبة: اسمح بها للموقع من إعدادات المتصفح",NotFoundError:"لا توجد كاميرا في هذا الجهاز",NoHttps:"افتح الموقع عبر https"}[e.name]||"تعذر فتح الكاميرا، استخدم زر التقاط صورة"}}
 function stopCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null}
 function sig(el){const c=$("cv");c.width=c.height=16;const x=c.getContext("2d");x.drawImage(el||$("vid"),0,0,16,16);const d=x.getImageData(0,0,16,16).data,o=[];for(let i=0;i<d.length;i+=4)o.push((d[i]+d[i+1]+d[i+2])/3);const m=o.reduce((a,b)=>a+b)/o.length;return o.map(v=>Math.round(v-m))}
-const FACE_BASE="https://huzt99.github.io/outandin/models";
+const FACE_BASE="models";
 let FM=false,FL=null;
 function loadFace(){const n=()=>$("fn");if(FM){n().textContent="✅ التعرف الحقيقي على الوجه جاهز";return}if(typeof faceapi=="undefined"){n().textContent="⚠️ ملف face-api.min.js غير موجود: يعمل التعرف التقريبي";return}n().textContent="⏳ جارٍ تحميل نماذج التعرف...";
 FL=FL||Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(FACE_BASE),faceapi.nets.faceLandmark68Net.loadFromUri(FACE_BASE),faceapi.nets.faceRecognitionNet.loadFromUri(FACE_BASE)]);
@@ -241,7 +241,7 @@ e.face=sig(el);put("emps",e);m.textContent="تم تسجيل وجه "+e.name+" (�
 async function faceVerify(){const el=stream?$("vid"):IMG,m=$("fm");if(!el){m.textContent="شغّل الكاميرا أو التقط صورة أولاً";return}let best=null,bd=1e9,ok=false;
 if(FM){m.textContent="⏳ جارٍ التعرف...";const d=await desc(el);if(!d){m.textContent="❌ لم يُكتشف وجه واضح";return}S.emps.filter(e=>e.face2).forEach(e=>{const x=faceapi.euclideanDistance(d,e.face2);if(x<bd){bd=x;best=e}});ok=best&&bd<0.5}
 else{const s=sig(el);S.emps.filter(e=>e.face).forEach(e=>{const x=e.face.reduce((a,v,i)=>a+Math.abs(v-s[i]),0)/256;if(x<bd){bd=x;best=e}});ok=best&&bd<25}
-if(ok){const k=best.id+"_"+today(),o=S.att2.find(x=>x.id==k)||{};put("att2",{id:k,eid:best.id,date:today(),st:"حاضر",in:o.in||nowT(),out:o.out||"",note:o.note||"",fv:nowT(),fvm:mergeM(o,"face"),fvd:dayN()});m.textContent="✅ تم التحقق من بصمة الوجه: "+best.name+" — سُجّل حاضراً";toast("✅ "+best.name+": تم التحقق من بصمة الوجه وسُجّل حاضراً",4000)}else m.textContent="❌ لم يتم التعرف على الوجه"}
+if(ok){IMG=null;const k=best.id+"_"+today(),o=S.att2.find(x=>x.id==k)||{};put("att2",{id:k,eid:best.id,date:today(),st:"حاضر",in:o.in||nowT(),out:o.out||"",note:o.note||"",fv:nowT(),fvm:mergeM(o,"face"),fvd:dayN()});m.textContent="✅ تم التحقق من بصمة الوجه: "+best.name+" — سُجّل حاضراً";toast("✅ "+best.name+": تم التحقق من بصمة الوجه وسُجّل حاضراً",4000)}else m.textContent="❌ لم يتم التعرف على الوجه"}
 // ===== البصمات الإلكترونية (إبهام + وجه) =====
 const DAYN=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],FVN={face:"الوجه",fp:"الإبهام",both:"الوجه والإبهام",dev:"الجهاز"};
 const dayN=()=>DAYN[new Date().getDay()];
@@ -281,7 +281,7 @@ if(m=="fp"){try{await verifyFP(e)}catch(x){fmsg("❌ "+fpErr(x));return}}else if
 const k=e.id+"_"+today(),o=S.att2.find(x=>x.id==k)||{},mm=mergeM(o,m);
 put("att2",{id:k,eid:e.id,date:today(),st:"حاضر",in:o.in||nowT(),out:o.out||"",note:o.note||"",fv:nowT(),fvm:mm,fvd:dayN()});
 notify("in","حضور الموظف "+e.name+" — تم التحقق ببصمة "+FVN[mm]+" الساعة "+nowT());
-const a=$("ea_"+id);if(a)a.textContent=fvLbl(fvRec(id),1);
+IMG=null;const a=$("ea_"+id);if(a)a.textContent=fvLbl(fvRec(id),1);
 fmsg("✅ تم تسجيل الحضور في سجل الحضور الإلكتروني: "+e.name+" — "+dayN()+" "+today()+" — تم التحقق ببصمة "+FVN[mm]);toast("✅ "+e.name+": تم تسجيل الحضور",4000)}
 const isStaff=()=>role==ROLES[4],visTabs=()=>isStaff()?TABS.filter(t=>t[0]=="fp"||t[0]=="eatt"):TABS;
 // ===== الإشعارات =====
@@ -305,5 +305,5 @@ async function login(){const i=ROLES.indexOf(document.querySelector("input[name=
 try{await firebase.auth().signInWithEmailAndPassword(KEYS[i]+"@hr.local",$("pin").value)}catch(e){$("err").textContent="الرمز غير صحيح أو تعذر الاتصال ("+(e.code||e.message)+")";return}
 ri=i;role=ROLES[i];T_LOGIN=Date.now();NSEEN=+localStorage.getItem("nseen")||T_LOGIN;$("lock").hidden=true;$("app").hidden=false;$("dt").textContent=INFO[i].t;$("dn").textContent=INFO[i].n.join(" / ");$("gen").value=genText();nav();net();enablePush(true);if(ri==4){document.querySelectorAll(".tl .bt.y").forEach(b=>b.hidden=true);go("eatt")}else go("att")}
 function nav(){$("nav").innerHTML=visTabs().map(t=>`<button class="tb ${t[0]==tab?"on":""}" onclick="saveWeek(1);go('${t[0]}')">${t[1]}</button>`).join("")}
-function go(t){tab=t;dirty=false;nav();stopCam();$("v").innerHTML=VIEWS[t]();if(t=="face"||t=="fp"||t=="eatt")loadFace()}
+function go(t){IMG=null;tab=t;dirty=false;nav();stopCam();$("v").innerHTML=VIEWS[t]();if(t=="face"||t=="fp"||t=="eatt")loadFace()}
 </script></body></html>
