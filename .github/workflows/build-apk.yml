@@ -29,9 +29,10 @@ jobs:
           npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/filesystem@8 @capacitor/share@8 @aparajita/capacitor-biometric-auth@10
           cp node_modules/@capacitor/core/dist/capacitor.js www/
           sed -i 's|<script src="face-api.min.js"></script>|<script src="capacitor.js"></script>\n&|' www/index.html
-          echo '{"appId":"iq.samawah.attendance","appName":"الحضور والإجازات","webDir":"www"}' > capacitor.config.json
+          echo '{"appId":"com.inout.iq","appName":"الحضور والإجازات","webDir":"www"}' > capacitor.config.json
           npx cap add android
           sed -i 's|</manifest>|<uses-permission android:name="android.permission.CAMERA"/>\n<uses-feature android:name="android.hardware.camera" android:required="false"/>\n</manifest>|' android/app/src/main/AndroidManifest.xml
+          cp ../google-services.json android/app/
           npx cap sync android
       - name: Build
         run: cd app/android && chmod +x gradlew && ./gradlew assembleDebug
