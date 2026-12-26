@@ -44,7 +44,7 @@ video,canvas{width:100%;max-width:320px;border-radius:14px;background:#000}
 .paper{background:#fff;color:#1a1a2e;border-radius:6px;padding:28px 32px;max-width:794px;margin:0 auto 14px;box-shadow:0 4px 20px #0002;font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif}
 .paper .pk{text-align:center;font-size:26px;font-weight:700;margin-bottom:2px}.paper h2{text-align:center;font-size:18px;color:#1a1a2e;border-bottom:3px double #8a6d1d;padding-bottom:10px;margin-bottom:6px}
 .paper .sub{text-align:center;color:#555;font-size:13px;margin-bottom:14px}.paper table{width:100%;border-collapse:collapse;font-size:13px}.paper th{background:#f3ecd2;border:1px solid #bbb;padding:7px}.paper td{border:1px solid #ccc;padding:7px;white-space:normal}
-.paper .sig{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:46px;text-align:center;font-size:12px}.paper .sig div{border-top:1px solid #333;padding-top:6px}
+.paper .sig{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:46px;text-align:center;font-size:12px}.paper .sig div{border-top:1px solid #333;padding-top:6px}
 #sheet{display:none}
 .nm,.nmh{position:sticky;right:0;z-index:2;background:#fff;min-width:170px;max-width:230px;font-size:16px;white-space:normal}.nmh{background:#f4f7fc}td.nm{font-weight:700;text-align:right;padding:10px}
 .tl2{display:flex;align-items:center;gap:6px;margin:5px 0}.tl2>small{width:48px;color:#475569;font-size:12px;text-align:right}.tp{display:flex;align-items:center;gap:3px;flex:1}.tp select{padding:6px 2px;font-size:14px}
@@ -149,7 +149,7 @@ function onLeave(){const t=today(),L=S.lv.filter(l=>l.date<=t&&t<=addD(l.date,lv
 const PL={day:"اليوم",week:"آخر 7 أيام",month:"هذا الشهر",all:"الكل"},PER={lv:"month",nt:"all",mov:"month"};
 const inR=(d,p)=>{if(p=="all")return true;const ds=today();if(p=="day")return d==ds;if(p=="week"){const x=(new Date(ds)-new Date(d))/864e5;return x>=0&&x<7}return d.slice(0,7)==ds.slice(0,7)};
 const bar=t=>`<div class="row"><select onchange="PER['${t}']=this.value;go('${t}')">${Object.entries(PL).map(([k,v])=>`<option value="${k}" ${PER[t]==k?"selected":""}>${v}</option>`).join("")}</select><button class="bt o" onclick="printRep('${t}')">🖨️ طباعة / حفظ PDF</button></div>`;
-const sigs=()=>`<div class="sig">${INFO.slice(0,4).map(x=>`<div>${x.t}<br><small>${x.n.join(" / ")}</small></div>`).join("")}</div>`;
+const sigs=()=>`<div class="sig">${[INFO[0],me(1),INFO[3]].map(x=>`<div>${x.t}<br><small>${x.n.join(" / ")}</small></div>`).join("")}</div>`;
 function repData(t){const p=PER[t];let title,heads,recs,rows;
 if(t=="lv"){title="سجل الإجازات";heads=["التاريخ","الموظف","النوع","المدة","البديل","رصيد الشهر","بواسطة"];recs=S.lv.filter(l=>inR(l.date,p)).sort((a,b)=>a.date.localeCompare(b.date));rows=recs.map(l=>[l.date,ename(l.eid),KIND[l.kind],l.kind=="hourly"?l.amt+" ساعة":(DAYS[l.kind]||l.amt)+" يوم",l.sub?ename(l.sub):"—",bal(l.eid,l.date.slice(0,7))>0?"لديه رصيد":"لا رصيد",l.by||""])}
 else if(t=="mov"){title="سجل حركات اللجان خارج الدائرة";heads=["التاريخ","اللجنة","الأعضاء","جهة الذهاب","المهمة","الخروج","العودة","بواسطة"];recs=S.mov.filter(m=>inR(m.date,p)).sort((a,b)=>a.date.localeCompare(b.date));rows=recs.map(m=>[m.date,m.com,m.mem||"—",m.place||"—",m.task||"—",m.out||"—",m.back||"—",m.by||""])}
