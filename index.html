@@ -305,7 +305,9 @@ function saveGen(v){put("meta",{id:"gen",text:v});if(v.trim())notify("note",`م�
 $("roles").innerHTML=ROLES.map((r,i)=>[2,4].includes(i)?"":`<label><input type="radio" name="r" value="${r}" ${i?"":"checked"}> ${r}</label>`).join("");
 async function login(){const i=ROLES.indexOf(document.querySelector("input[name=r]:checked").value);
 try{await firebase.auth().signInWithEmailAndPassword(KEYS[i]+"@hr.local",$("pin").value)}catch(e){$("err").textContent="الرمز غير صحيح أو تعذر الاتصال ("+(e.code||e.message)+")";return}
-ri=i;role=ROLES[i];document.body.classList.toggle("nodel",i!=1);T_LOGIN=Date.now();NSEEN=+localStorage.getItem("nseen")||T_LOGIN;$("lock").hidden=true;$("app").hidden=false;$("dt").textContent=INFO[i].t;$("dn").textContent=INFO[i].n.join(" / ");$("gen").value=genText();nav();net();enablePush(true);if(ri==4){document.querySelectorAll(".tl .bt.y").forEach(b=>b.hidden=true);go("eatt")}else go("att")}
+enter(i)}
+function enter(i){ri=i;role=ROLES[i];document.body.classList.toggle("nodel",i!=1);T_LOGIN=Date.now();NSEEN=+localStorage.getItem("nseen")||T_LOGIN;$("lock").hidden=true;$("app").hidden=false;$("dt").textContent=INFO[i].t;$("dn").textContent=INFO[i].n.join(" / ");$("gen").value=genText();nav();net();enablePush(true);if(ri==4){document.querySelectorAll(".tl .bt.y").forEach(b=>b.hidden=true);go("eatt")}else go("att")}
 function nav(){$("nav").innerHTML=visTabs().map(t=>`<button class="tb ${t[0]==tab?"on":""}" onclick="saveWeek(1);go('${t[0]}')">${t[1]}</button>`).join("")}
 function go(t){IMG=null;tab=t;dirty=false;nav();stopCam();$("v").innerHTML=VIEWS[t]();if(t=="face"||t=="fp"||t=="eatt")loadFace()}
+const offA=firebase.auth().onAuthStateChanged(u=>{offA();if(!u||!$("app").hidden)return;const i=KEYS.indexOf((u.email||"").split("@")[0]);if(i>=0)enter(i)});
 </script></body></html>
