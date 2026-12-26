@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<html lang="ar" dir="rtl"><head><script>try{if(localStorage.getItem("emp")&&!location.search.includes("admin"))location.replace("emp.html")}catch(e){}</script><meta charset="utf-8">
 <meta name="theme-color" content="#1e3a8a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
@@ -85,6 +85,7 @@ table.lt th{background:#ede9fe;color:#3b0764}table.lt td{border-color:#ddd6fe;co
 .nodel .tr,.nodel .bt.d{display:none!important}
 </style></head><body>
 <div id="lock"><div class="card"><div style="font-size:44px">🏛️</div><h1>قائمقامية قضاء السماوة</h1><p class="mu">نظام الحضور والإجازات — أدخل الرمز للدخول</p>
+<button class="bt o" onclick="location.href='emp.html'" style="width:100%;margin-bottom:10px">🕗 تسجيل حضور الموظف</button>
 <input id="pin" type="password" inputmode="numeric" placeholder="الرمز" style="text-align:center">
 <div class="roles" id="roles"></div>
 <button class="bt b" style="width:100%" onclick="login()">دخول</button><p id="err" class="no"></p></div></div>
@@ -111,7 +112,7 @@ firebase.initializeApp(FIREBASE_CONFIG);
 const KEYS=["director","manager","accounting","hr","staff"],ROLES=["مدير الدائرة","معاون مدير الإدارة ومسؤول الحاسبات","مسؤول الحاسبة","مسؤول الموظفين","دخول الموظفين (البصمة)"];
 const INFO=[{t:"مدير الدائرة",n:["الحقوقي عدي قاسم محمد الاعرجي"]},{t:"مدير الإدارة",n:["سماهر عبد الحميد","محمد عفات","باسم رزاق"]},{t:"مسؤول الحاسبة",n:["حسين عبد المجيد"]},{t:"مسؤول الموظفين",n:["ياسر عامر برغش"]},{t:"دخول الموظفين",n:["تسجيل الحضور بالبصمة"]}];let ri=0;
 const TABS=[["att","1. الحضور والانصراف"],["lv","2. سجل الإجازات المطور"],["emp","3. العناوين الوظيفية"],["grd","4. حضور الحراس"],["mov","5. سجل الحركات"],["nt","6. المسودات والمطالعات"],["face","7. بصمة الوجه"],["fp","8. بصمات الإبهام والوجه"],["eatt","9. جدول الحضور الإلكتروني"]];
-const COLS=["emps","att2","lv","notes","mov","hol","meta"];
+const COLS=["emps","att2","lv","notes","mov","hol","meta","devices"];
 let S={},role=ROLES[0],tab="att",DB=null,seeded={},dirty=false,stream,IMG=null;
 COLS.forEach(c=>S[c]=[]);S.notif=[];
 try{const L=JSON.parse(localStorage.getItem("hrdb2"));if(L)COLS.forEach(c=>{if(Array.isArray(L[c]))S[c]=L[c]})}catch(e){}
@@ -125,7 +126,7 @@ function del(c,id){S[c]=S[c].filter(x=>x.id!=id);save();if(DB)DB.collection(c).d
 const genText=()=>(S.meta.find(x=>x.id=="gen")||{}).text||"";
 function setNet(o){$("net").textContent=o?"🌐 متصل ومشترك":"💾 محلي"}
 async function net(){try{DB=firebase.firestore();
-COLS.forEach(c=>DB.collection(c).onSnapshot(s=>{if(s.empty&&s.metadata.fromCache)return;S[c]=s.docs.map(d=>d.data());save();setNet(1);const g=$("gen");if(g&&document.activeElement!=g)g.value=genText();const a=document.activeElement;if(!$("app").hidden&&!["face","fp","eatt"].includes(tab)&&!(dirty&&(tab=="att"||tab=="grd"||tab=="nt"))&&!(a&&a.matches("input,select")))go(tab)},()=>setNet(0)));
+COLS.forEach(c=>DB.collection(c).onSnapshot(s=>{if(s.empty&&s.metadata.fromCache)return;S[c]=s.docs.map(d=>d.data());save();setNet(1);const g=$("gen");if(g&&document.activeElement!=g)g.value=genText();const a=document.activeElement;if(!$("app").hidden&&!["face","eatt"].includes(tab)&&!(tab=="fp"&&(stream||IMG))&&!(dirty&&(tab=="att"||tab=="grd"||tab=="nt"))&&!(a&&a.matches("input,select")))go(tab)},()=>setNet(0)));
 DB.collection("notif").onSnapshot(sn=>{sn.docChanges().forEach(ch=>{if(ch.type!="added")return;const n=ch.doc.data();if(n.ts<Date.now()-12096e5){ch.doc.ref.delete().catch(()=>{});return}if(S.notif.some(x=>x.id==n.id))return;S.notif.push(n);if(n.ts>T_LOGIN&&n.cid!=CID)popN(n)});S.notif.sort((a,b)=>b.ts-a.ts);S.notif=S.notif.slice(0,100);upBell()})}catch(e){}}
 // ===== أدوات التاريخ =====
 const D=(y,m,d)=>new Date(Date.UTC(y,m,d)),iso=x=>x.toISOString().slice(0,10);
@@ -172,19 +173,20 @@ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=
 catch(e){toast("تعذر إنشاء PDF: "+(e&&e.message||e),5000)}}
 function printRep(t){openSheet(paperHTML(t),false,"report-"+t)}
 function printWeek(t){saveWeek(1);const g=t=="grd",ds=weekDays(V.y,V.m,V.w),L=S.emps.filter(e=>!!e.guard==g);
-const c=(e,d)=>{const r=S.att2.find(x=>x.id==e.id+"_"+d)||{},lv=lvOn(e.id,d),st=isHol(d)?"عطلة رسمية":(r.st||(lv?"إجازة":"حاضر"));return esc(st)+(r.in||r.out?`<br>${r.in||""} – ${r.out||""}`:"")+(r.note?`<br><small>${esc(r.note)}</small>`:"")+(r.fv?`<br><small>✔ بصمة ${FVN[r.fvm||"face"]}</small>`:"")+(lv&&lv.sub&&st=="إجازة"?`<br><small>البديل: ${esc(ename(lv.sub))}</small>`:"")};
+const c=(e,d)=>{const r=S.att2.find(x=>x.id==e.id+"_"+d)||{},lv=lvOn(e.id,d),st=isHol(d)?"عطلة رسمية":(r.st||(lv?"إجازة":noIn(e.id,d)));return esc(st)+(r.in||r.out?`<br>${r.in||""} – ${r.out||""}`:"")+(r.note?`<br><small>${esc(r.note)}</small>`:"")+(r.fv?`<br><small>✔ بصمة ${FVN[r.fvm||"face"]}</small>`:"")+(lv&&lv.sub&&st=="إجازة"?`<br><small>البديل: ${esc(ename(lv.sub))}</small>`:"")};
 openSheet(`<style>@media print{@page{size:A4 landscape;margin:10mm}}</style><div class="paper"><div class="pk">🏛️ قائمقامية قضاء السماوة</div><h2>${g?"سجل حضور وغياب الحراس":"سجل الحضور والغياب"} — الأسبوع ${V.w} / شهر ${V.m+1} / ${V.y}</h2><div class="sub">من ${ds[0]} إلى ${ds[4]} · تاريخ الطباعة: ${today()} ${nowT()} · أعدّه: ${esc(role)}</div><table><tr><th>#</th><th>الاسم</th>${ds.map((d,i)=>`<th>${DN[i]}<br>${d}</th>`).join("")}</tr>${L.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.name)}</td>${ds.map(d=>`<td style="text-align:center">${c(e,d)}</td>`).join("")}</tr>`).join("")}</table>${sigs()}</div>`,true,"attendance-"+(g?"guards-":"")+"w"+V.w+"-m"+(V.m+1))}
 // ===== شبكة الحضور الأسبوعية =====
 const HH=Array.from({length:24},(_,h)=>h),MM=Array.from({length:60},(_,m)=>m),p2=n=>String(n).padStart(2,"0");
 const f12=t=>{if(!t)return"--";const[h,m]=t.split(":");return p2(h%12||12)+":"+m+" "+(+h<12?"ص":"م")};
 const fvT=id=>((S.att2.find(x=>x.id==id+"_"+today())||{}).fv)||"";
 function tp(id,f,val,dis){const[h,m]=(val||"").split(":");return `<span class="tp"><select data-t="${id}|${f}|h" ${dis}><option value="">--</option>${HH.map(x=>`<option value="${p2(x)}" ${h==p2(x)?"selected":""}>${p2(x%12||12)} ${x<12?"ص":"م"}</option>`).join("")}</select><b>:</b><select data-t="${id}|${f}|m" ${dis}>${MM.map(x=>`<option value="${p2(x)}" ${(m||"00")==p2(x)?"selected":""}>${p2(x)}</option>`).join("")}</select></span>`}
-function cell(e,d,i){const id=e.id+"_"+d,r=S.att2.find(x=>x.id==id)||{},h=isHol(d),lv=lvOn(e.id,d),st=h?"عطلة رسمية":(r.st||(lv?"إجازة":"حاضر")),dis=h?"disabled":"";
+function noIn(eid,d){const e=S.emps.find(x=>x.id==eid),w=new Date(d+"T12:00").getDay();return e&&!e.guard&&w<5&&d>="2026-12-27"&&(d<today()||d==today()&&nowT()>="08:45")?"غائب":"حاضر"}
+function cell(e,d,i){const id=e.id+"_"+d,r=S.att2.find(x=>x.id==id)||{},h=isHol(d),lv=lvOn(e.id,d),st=h?"عطلة رسمية":(r.st||(lv?"إجازة":noIn(e.id,d))),dis=h?"disabled":"";
 return `<td class="dc ${i==V.d?"sel":""} ${st=="غائب"?"cab":st=="إجازة"||h?"clv":st=="حاضر"?"cok":""}" data-d="${i}"><select data-k="${id}" data-f="st" ${dis}>${["حاضر","غائب","إجازة","مهمة رسمية"].map(o=>`<option ${o==st?"selected":""}>${o}</option>`).join("")}${h?"<option selected>عطلة رسمية</option>":""}</select>${lv&&lv.sub?`<small class="sb">البديل: ${esc(ename(lv.sub))}</small>`:""}${fvLbl(r)?`<small class="fvb">${fvLbl(r)}</small>`:""}${r.in||r.out?`<div class="ts">⏰ ${f12(r.in)} ← ${f12(r.out)}</div>`:""}<div class="tl2"><small>حضور</small>${tp(id,"in",r.in,dis)}</div><div class="tl2"><small>انصراف</small>${tp(id,"out",r.out,dis)}</div><input data-k="${id}" data-f="note" placeholder="تصحيح/ملاحظة..." value="${esc(r.note||"")}" ${dis}></td>`}
 function saveWeek(q){const m={};document.querySelectorAll("[data-k]").forEach(el=>{if(el.disabled)return;(m[el.dataset.k]=m[el.dataset.k]||{})[el.dataset.f]=el.value});
 const T={};document.querySelectorAll("[data-t]").forEach(el=>{if(el.disabled)return;const[k,f,p]=el.dataset.t.split("|"),z=k+"|"+f;(T[z]=T[z]||{k,f})[p]=el.value});
 Object.values(T).forEach(o=>{(m[o.k]=m[o.k]||{})[o.f]=o.h?o.h+":"+(o.m||"00"):""});let n=0;
-for(const k in m){const[eid,d]=k.split("_"),o=S.att2.find(x=>x.id==k)||{},v=m[k],def=lvOn(eid,d)?"إجازة":"حاضر";
+for(const k in m){const[eid,d]=k.split("_"),o=S.att2.find(x=>x.id==k)||{},v=m[k],def=lvOn(eid,d)?"إجازة":noIn(eid,d);
 if(v.st!=(o.st||def)||(v.in||"")!=(o.in||"")||(v.out||"")!=(o.out||"")||(v.note||"")!=(o.note||"")){if(v.st=="غائب"&&(o.st||def)!="غائب")notify("absent","تم تسجيل غياب الموظف "+ename(eid)+" يوم "+d);if(v.out&&v.out!=(o.out||""))notify("out","انصراف الموظف "+ename(eid)+" الساعة "+v.out+" ("+d+")");put("att2",{id:k,eid,date:d,st:v.st,in:v.in||"",out:v.out||"",note:v.note||"",fv:o.fv||"",fvm:o.fvm||"",fvd:o.fvd||""});n++}}
 dirty=false;if(!q)toast(n?"تم حفظ "+n+" تعديل ✔":"لا توجد تعديلات جديدة")}
 function selDay(i){V.d=i;document.querySelectorAll(".dc").forEach(el=>el.classList.toggle("sel",el.dataset.d==i));document.querySelectorAll(".dtb").forEach((el,j)=>el.classList.toggle("on",j==i))}
@@ -220,7 +222,7 @@ return `<div class="dtabs" style="display:flex">${Object.entries(NKS).map(([k,v]
 face(){return `<div class="card"><h2>تسجيل الحضور ببصمة الوجه</h2><video id="vid" autoplay playsinline muted></video><canvas id="cv" hidden></canvas><div class="row" style="margin-top:10px"><select id="fe">${empOpts()}</select></div>
 <div class="acts"><button class="bt s" onclick="startCam()">📷 تشغيل الكاميرا</button><label class="bt s">📸 التقاط صورة<input id="fi" type="file" accept="image/*" capture="user" hidden onchange="fileSig(this)"></label><button class="bt b" onclick="faceVerify()">✅ تسجيل حضور بالوجه</button><button class="bt o" onclick="faceEnroll()">📸 تسجيل وجه الموظف</button></div><p id="fm" class="mu"></p>
 <p id="fn" class="mu" style="font-size:12px"></p></div>`}
-,fp(){return `<div class="card"><h2>👆🙂 بصمات الإبهام والوجه</h2>${fpcam()}<p class="mu">يسجّل كل موظف بصمته من هاتفه الشخصي. تُحفظ تلقائياً عند نجاح التسجيل.</p><div class="tw"><table class="gt" style="min-width:560px"><tr><th>#</th><th>الاسم</th><th>بصمة الإبهام</th><th>بصمة الوجه</th></tr>${S.emps.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td><span id="sp_${e.id}">${e.fp?"✔ مسجّلة":"—"}</span><br><button class="bt o" onclick="enrollFP('${e.id}')">👆 إضافة بصمة إبهام</button></td><td><span id="sf_${e.id}">${e.face2?"✔ مسجّلة":"—"}</span><br><button class="bt b" onclick="enrollFace('${e.id}')">🙂 إضافة بصمة وجه</button></td></tr>`).join("")||`<tr><td colspan="4" class="mu">أضف موظفين أولاً</td></tr>`}</table></div></div>`},
+,fp(){const D=S.devices||[];return `${ri==1||ri==3?`<div class="card"><h2>📱 هواتف الموظفين</h2>${D.map(x=>`<div class="ni" style="display:block"><b>${esc(x.name)}</b><small>${x.ok?"مربوط بـ "+esc(ename(x.eid)):"بانتظار الموافقة"}</small>${x.ok?"":`<select id="de_${x.id}"><option value="">اختر الموظف</option>${S.emps.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("")}</select><button class="bt b" onclick="okDev('${x.id}')">موافقة</button> `}<button class="bt rd" onclick="noDev('${x.id}')">${x.ok?"إلغاء الربط":"رفض"}</button></div>`).join("")||`<p class="mu">لا توجد طلبات</p>`}</div>`:""}<div class="card"><h2>👆🙂 بصمات الإبهام والوجه</h2>${fpcam()}<p class="mu">يسجّل كل موظف بصمته من هاتفه الشخصي. تُحفظ تلقائياً عند نجاح التسجيل.</p><div class="tw"><table class="gt" style="min-width:560px"><tr><th>#</th><th>الاسم</th><th>بصمة الإبهام</th><th>بصمة الوجه</th></tr>${S.emps.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td><span id="sp_${e.id}">${e.fp?"✔ مسجّلة":"—"}</span><br><button class="bt o" onclick="enrollFP('${e.id}')">👆 إضافة بصمة إبهام</button></td><td><span id="sf_${e.id}">${e.face2?"✔ مسجّلة":"—"}</span><br><button class="bt b" onclick="enrollFace('${e.id}')">🙂 إضافة بصمة وجه</button></td></tr>`).join("")||`<tr><td colspan="4" class="mu">أضف موظفين أولاً</td></tr>`}</table></div></div>`},
 eatt(){return `<div class="card"><h2>🗓️ جدول الحضور الإلكتروني</h2>${fpcam()}<p class="mu">اليوم: ${dayN()} ${today()} — اختر بصمة الإبهام أو الوجه أو الاثنين معاً، ويُسجَّل الحضور تلقائياً في سجل الحضور.</p><div class="tw"><table class="gt" style="min-width:620px"><tr><th>#</th><th>الاسم</th><th>أدخل بصمتك</th><th>الحالة</th></tr>${S.emps.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td><button class="bt o" onclick="doEatt('${e.id}','fp')">👆 أدخل بصمة إبهامك</button> <button class="bt b" onclick="doEatt('${e.id}','face')">🙂 بصمة وجهك</button></td><td><span id="ea_${e.id}">${fvLbl(fvRec(e.id),1)||"—"}</span></td></tr>`).join("")||`<tr><td colspan="4" class="mu">أضف موظفين أولاً</td></tr>`}</table></div></div>`}};
 // ===== عمليات =====
 function addL(){if(!$("le").value)return;const r={id:uid(),eid:$("le").value,kind:$("lk").value,amt:+$("la").value||1,date:$("ld").value,sub:$("ls").value==$("le").value?"":$("ls").value};put("lv",r);notify("leave","تم تسجيل إجازة "+KIND[r.kind]+" للموظف "+ename(r.eid)+" ابتداءً من "+r.date+(r.sub?" والبديل: "+ename(r.sub):""));go("lv")}
@@ -318,7 +320,9 @@ async function login(){const i=ROLES.indexOf(document.querySelector("input[name=
 try{await firebase.auth().signInWithEmailAndPassword(KEYS[i]+"@hr.local",$("pin").value)}catch(e){$("err").textContent="الرمز غير صحيح أو تعذر الاتصال ("+(e.code||e.message)+")";return}
 enter(i)}
 const me=i=>i==1?{t:ROLES[1],n:["حسين عبد المجيد"]}:INFO[i];
-function enter(i){localStorage.setItem("in","1");ri=i;role=ROLES[i];document.body.classList.toggle("nodel",i!=1);T_LOGIN=Date.now();NSEEN=+localStorage.getItem("nseen")||T_LOGIN;$("lock").hidden=true;$("app").hidden=false;$("dt").textContent=me(i).t;$("dn").textContent=me(i).n.join(" / ");$("gen").value=genText();nav();net();enablePush(true);if(ri==4){document.querySelectorAll(".tl .bt.y").forEach(b=>b.hidden=true);go("eatt")}else go("att")}
+function okDev(id){const x=S.devices.find(d=>d.id==id),eid=$("de_"+id).value;if(!x||!eid)return;S.devices.filter(d=>d.eid==eid&&d.id!=id).forEach(d=>del("devices",d.id));put("devices",{...x,eid,ok:true});go("fp")}
+function noDev(id){if(confirm("تأكيد؟")){del("devices",id);go("fp")}}
+function enter(i){localStorage.removeItem("emp");localStorage.setItem("in","1");ri=i;role=ROLES[i];document.body.classList.toggle("nodel",i!=1);T_LOGIN=Date.now();NSEEN=+localStorage.getItem("nseen")||T_LOGIN;$("lock").hidden=true;$("app").hidden=false;$("dt").textContent=me(i).t;$("dn").textContent=me(i).n.join(" / ");$("gen").value=genText();nav();net();enablePush(true);if(ri==4){document.querySelectorAll(".tl .bt.y").forEach(b=>b.hidden=true);go("eatt")}else go("att")}
 function nav(){$("nav").innerHTML=visTabs().map(t=>`<button class="tb ${t[0]==tab?"on":""}" onclick="saveWeek(1);go('${t[0]}')">${t[1]}</button>`).join("")}
 function go(t){IMG=null;tab=t;dirty=false;nav();stopCam();$("v").innerHTML=VIEWS[t]();if(t=="face"||t=="fp"||t=="eatt")loadFace()}
 const offA=firebase.auth().onAuthStateChanged(u=>{offA();if(!u)document.querySelector("#lock .card").style.visibility="";if(!u||!$("app").hidden)return;const i=KEYS.indexOf((u.email||"").split("@")[0]);if(i>=0)enter(i)});

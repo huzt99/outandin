@@ -1,0 +1,47 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>حضور الموظف</title>
+<style>body{margin:0;font-family:Cairo,Tahoma,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0891b2,#6d28d9,#db2777)}
+main{background:#fff;border-radius:22px;padding:22px;margin:16px;width:100%;max-width:400px;text-align:center;color:#3b0764}
+button,input{font:inherit;font-weight:700;width:100%;box-sizing:border-box;border-radius:30px;padding:13px;margin:6px 0;border:2px solid #c4b5fd}
+button{background:#4f7df0;color:#fff;border:0}button:disabled{opacity:.4}video{width:100%;border-radius:12px}[hidden]{display:none!important}a{color:#5b21b6}</style></head><body>
+<main><h2>🕗 تسجيل حضور الموظف</h2><p id="who"></p><p id="msg">⏳ جارٍ الاتصال...</p>
+<div id="reg" hidden><input id="nm" placeholder="اسمك الثلاثي"><button onclick="register()">إرسال طلب ربط هذا الهاتف</button></div>
+<div id="act" hidden><video id="vid" autoplay playsinline muted hidden></video><button onclick="go('face')">🙂 بصمة الوجه</button><button onclick="go('fp')">👆 بصمة الإصبع</button><button onclick="go('')">📝 تسجيل اعتيادي</button></div>
+<p><small>الدوام: 8:10 إلى 8:45 صباحاً</small></p><a href="index.html?admin">دخول الإدارة</a></main>
+<script src="face-api.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+localStorage.setItem("emp","1");
+const app=firebase.initializeApp({apiKey:"AIzaSyCuiPTtkgotBp90q_AEklmjvf8zXk5rSLk",authDomain:"inadnout-f3368.firebaseapp.com",projectId:"inadnout-f3368",appId:"1:221743078655:web:1467b95d3dbe4f2db700ca"},"emp");
+const DB=app.firestore(),$=i=>document.getElementById(i),p2=n=>String(n).padStart(2,"0");
+let uid,dev,busy=false,done=false,models;
+const now=()=>{const t=new Date(Date.now()+108e5);return{date:t.toISOString().slice(0,10),time:t.toISOString().slice(11,16),day:t.getUTCDay()}};
+const say=t=>$("msg").textContent=t;
+const isOpen=()=>{const n=now();return n.day<5&&n.time>="08:10"&&n.time<"08:45"};
+app.auth().onAuthStateChanged(u=>{if(!u){app.auth().signInAnonymously().catch(()=>say("❌ تعذر الاتصال"));return}uid=u.uid;
+DB.collection("devices").doc(uid).onSnapshot(s=>{dev=s.data();show()},()=>say("❌ تعذر الاتصال بقاعدة البيانات"))});
+async function show(){if(busy)return;$("reg").hidden=!!dev;$("act").hidden=true;
+if(!dev)return say("اكتب اسمك لربط الهاتف، مرة واحدة فقط");
+$("who").textContent=dev.name;
+if(!dev.ok)return say("⏳ بانتظار موافقة مسؤول الموظفين");
+$("act").hidden=false;const n=now();
+try{const r=await DB.collection("att2").doc(dev.eid+"_"+n.date).get();done=r.exists}catch(e){done=false}
+document.querySelectorAll("#act button").forEach(b=>b.disabled=done||!isOpen());
+say(done?"✅ تم تسجيل حضورك لهذا اليوم":isOpen()?"اختر طريقة التسجيل":"🔒 التسجيل مغلق الآن")}
+setInterval(()=>{if(!busy&&dev&&dev.ok)show()},30000);
+async function register(){const name=$("nm").value.trim();if(!name)return;try{await DB.collection("devices").doc(uid).set({id:uid,name,ok:false,ts:Date.now()})}catch(e){say("❌ تعذر إرسال الطلب")}}
+async function face(){const e=(await DB.collection("emps").doc(dev.eid).get()).data();if(!e||!e.face2)throw"لم يسجل مسؤول الموظفين وجهك بعد";
+say("⏳ انظر إلى الكاميرا...");models=models||Promise.all([faceapi.nets.tinyFaceDetector,faceapi.nets.faceLandmark68Net,faceapi.nets.faceRecognitionNet].map(m=>m.loadFromUri("models")));
+try{await models}catch(x){models=null;throw"تعذر تحميل نماذج الوجه"}
+const v=$("vid"),st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}});v.srcObject=st;v.hidden=false;
+try{await v.play();for(let i=0;i<8;i++){const r=await faceapi.detectSingleFace(v,new faceapi.TinyFaceDetectorOptions({inputSize:320})).withFaceLandmarks().withFaceDescriptor();if(r&&faceapi.euclideanDistance(r.descriptor,e.face2)<.5)return;await new Promise(f=>setTimeout(f,500))}throw"الوجه لا يطابق"}finally{st.getTracks().forEach(t=>t.stop());v.hidden=true}}
+async function finger(){if(!(window.Capacitor&&Capacitor.isNativePlatform()))throw"بصمة الإصبع تعمل داخل التطبيق فقط";
+const P=Capacitor.registerPlugin("BiometricAuthNative");const r=await P.checkBiometry();if(!r.isAvailable)throw"لا توجد بصمة مفعلة بالهاتف";
+await P.internalAuthenticate({reason:"تسجيل الحضور",cancelTitle:"إلغاء",allowDeviceCredential:false})}
+async function go(m){if(busy||done||!isOpen())return;busy=true;document.querySelectorAll("#act button").forEach(b=>b.disabled=true);let err="";
+try{if(m=="face")await face();if(m=="fp")await finger();const n=now(),id=dev.eid+"_"+n.date;
+await DB.collection("att2").doc(id).set({id,eid:dev.eid,date:n.date,st:"حاضر",in:n.time,out:"",note:m?"":"تسجيل اعتيادي",fv:m?n.time:"",fvm:m,fvd:"",by:"الموظف"})}
+catch(e){err=typeof e=="string"?e:"تعذر التسجيل"}
+busy=false;await show();if(err)say("❌ "+err)}
+</script></body></html>
