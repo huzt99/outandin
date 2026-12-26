@@ -83,20 +83,24 @@ table.lt th{background:#ede9fe;color:#3b0764}table.lt td{border-color:#ddd6fe;co
 #sheet.open .paper{width:794px;min-width:794px;max-width:none;margin:14px auto}#sheet.land.open .paper{width:1123px;min-width:1123px}
 @media print{.pbar{display:none!important}#sheet.open{position:static;overflow:visible;background:#fff;padding:0}#sheet.open .paper{width:auto;min-width:0;margin:0}}
 .nodel .tr,.nodel .bt.d{display:none!important}
+@media print{body::before,body::after{content:"تطوير وفكرة وتصميم: حسين عبد المجيد — شركة amuli92";position:fixed;left:0;right:0;text-align:center;font-size:11px;color:#333}body::before{top:0}body::after{bottom:0}}
 </style></head><body>
 <div id="lock"><div class="card"><div style="font-size:44px">🏛️</div><h1>قائمقامية قضاء السماوة</h1><p class="mu">نظام الحضور والإجازات — أدخل الرمز للدخول</p>
 <button class="bt o" onclick="location.href='emp.html'" style="width:100%;margin-bottom:10px">🕗 تسجيل حضور الموظف</button>
+<div style="text-align:center;font-size:12px;font-weight:700;padding:6px;color:#5b21b6">تطوير وفكرة وتصميم: حسين عبد المجيد — شركة amuli92</div>
 <input id="pin" type="password" inputmode="numeric" placeholder="الرمز" style="text-align:center">
 <div class="roles" id="roles"></div>
 <button class="bt b" style="width:100%" onclick="login()">دخول</button><p id="err" class="no"></p></div></div>
 <script>try{if(localStorage.getItem("in"))document.querySelector("#lock .card").style.visibility="hidden"}catch(e){}</script>
-<div id="app" hidden><div class="wrap">
+<div id="app" hidden>
+<div style="text-align:center;font-size:12px;font-weight:700;padding:6px;color:#5b21b6">تطوير وفكرة وتصميم: حسين عبد المجيد — شركة amuli92</div><div class="wrap">
 <div class="hd"><div><h1>قائمقامية قضاء السماوة</h1><p>نظام إدارة الحضور والغياب والإجازات الموحد</p></div>
 <div><div class="gold"><small id="dt">مدير الدائرة</small><br><b id="dn"></b></div>
 <div class="gn">📌 ملاحظات: <input id="gen" placeholder="أدخل الملاحظات العامة للمسؤولين هنا..." onchange="saveGen(this.value)"></div></div></div>
 <div class="mu"><span id="net">💾 محلي</span></div>
 <div class="bar2"><div class="tabs" id="nav"></div><div class="tl"><span id="who2" class="mu"></span><button class="bt bell" onclick="openN()">🔔 <b id="bc" hidden>0</b></button><button class="bt y" onclick="chPw()">🔑 تغيير الرمز السري</button><button class="bt rd" onclick="lockApp()">🔒 قفل</button></div></div>
-<main id="v"></main></div></div>
+<main id="v"></main>
+<div style="text-align:center;font-size:12px;font-weight:700;padding:6px;color:#5b21b6">تطوير وفكرة وتصميم: حسين عبد المجيد — شركة amuli92</div></div></div>
 <div id="np" hidden><div class="npc"><div class="ch"><h2>🔔 الإشعارات</h2><button class="bt s" onclick="$('np').hidden=true">✖ إغلاق</button></div><button class="bt b" onclick="askNotif()" style="margin-bottom:10px">📲 تفعيل إشعارات الجهاز</button><div id="nl"></div></div></div>
 <div id="sheet"></div><div id="toast" hidden></div>
 <script src="face-api.min.js"></script>
@@ -111,7 +115,7 @@ const FIREBASE_CONFIG={apiKey:"AIzaSyCuiPTtkgotBp90q_AEklmjvf8zXk5rSLk",authDoma
 firebase.initializeApp(FIREBASE_CONFIG);
 const KEYS=["director","manager","accounting","hr","staff"],ROLES=["مدير الدائرة","معاون مدير الإدارة ومسؤول الحاسبات","مسؤول الحاسبة","مسؤول الموظفين","دخول الموظفين (البصمة)"];
 const INFO=[{t:"مدير الدائرة",n:["الحقوقي عدي قاسم محمد الاعرجي"]},{t:"مدير الإدارة",n:["سماهر عبد الحميد","محمد عفات","باسم رزاق"]},{t:"مسؤول الحاسبة",n:["حسين عبد المجيد"]},{t:"مسؤول الموظفين",n:["ياسر عامر برغش"]},{t:"دخول الموظفين",n:["تسجيل الحضور بالبصمة"]}];let ri=0;
-const TABS=[["att","1. الحضور والانصراف"],["lv","2. سجل الإجازات المطور"],["emp","3. العناوين الوظيفية"],["grd","4. حضور الحراس"],["mov","5. سجل الحركات"],["nt","6. المسودات والمطالعات"],["face","7. بصمة الوجه"],["fp","8. بصمات الإبهام والوجه"],["eatt","9. جدول الحضور الإلكتروني"]];
+const TABS=[["att","1. الحضور والانصراف"],["lv","2. سجل الإجازات المطور"],["emp","3. العناوين الوظيفية"],["grd","4. حضور الحراس"],["mov","5. سجل الحركات"],["nt","6. المسودات والمطالعات"],["face","7. بصمة الوجه"],["fp","8. بصمات الإبهام والوجه"],["eatt","9. جدول الحضور الإلكتروني"],["arc","10. الأرشيف"]];
 const COLS=["emps","att2","lv","notes","mov","hol","meta","devices"];
 let S={},role=ROLES[0],tab="att",DB=null,seeded={},dirty=false,stream,IMG=null;
 COLS.forEach(c=>S[c]=[]);S.notif=[];
@@ -126,7 +130,7 @@ function del(c,id){S[c]=S[c].filter(x=>x.id!=id);save();if(DB)DB.collection(c).d
 const genText=()=>(S.meta.find(x=>x.id=="gen")||{}).text||"";
 function setNet(o){$("net").textContent=o?"🌐 متصل ومشترك":"💾 محلي"}
 async function net(){try{DB=firebase.firestore();
-COLS.forEach(c=>DB.collection(c).onSnapshot(s=>{if(s.empty&&s.metadata.fromCache)return;S[c]=s.docs.map(d=>d.data());save();setNet(1);const g=$("gen");if(g&&document.activeElement!=g)g.value=genText();const a=document.activeElement;if(!$("app").hidden&&!["face","eatt"].includes(tab)&&!(tab=="fp"&&(stream||IMG))&&!(dirty&&(tab=="att"||tab=="grd"||tab=="nt"))&&!(a&&a.matches("input,select")))go(tab)},()=>setNet(0)));
+COLS.forEach(c=>DB.collection(c).onSnapshot(s=>{if(s.empty&&s.metadata.fromCache)return;S[c]=s.docs.map(d=>d.data());save();setNet(1);const g=$("gen");if(g&&document.activeElement!=g)g.value=genText();const a=document.activeElement;if(!$("app").hidden&&!["face","eatt","arc"].includes(tab)&&!(tab=="fp"&&(stream||IMG))&&!(dirty&&(tab=="att"||tab=="grd"||tab=="nt"))&&!(a&&a.matches("input,select")))go(tab)},()=>setNet(0)));
 DB.collection("notif").onSnapshot(sn=>{sn.docChanges().forEach(ch=>{if(ch.type!="added")return;const n=ch.doc.data();if(n.ts<Date.now()-12096e5){ch.doc.ref.delete().catch(()=>{});return}if(S.notif.some(x=>x.id==n.id))return;S.notif.push(n);if(n.ts>T_LOGIN&&n.cid!=CID)popN(n)});S.notif.sort((a,b)=>b.ts-a.ts);S.notif=S.notif.slice(0,100);upBell()})}catch(e){}}
 // ===== أدوات التاريخ =====
 const D=(y,m,d)=>new Date(Date.UTC(y,m,d)),iso=x=>x.toISOString().slice(0,10);
@@ -164,7 +168,7 @@ async function savePDF(){const el=document.querySelector("#sheet .paper");if(!el
 try{const W0=SH_LAND?1123:794,w=document.createElement("div");w.style.cssText="position:absolute;left:-10000px;top:0;width:"+W0+"px;background:#fff";const cl=el.cloneNode(true);cl.style.cssText="width:100%;min-width:0;max-width:none;margin:0;box-shadow:none;border-radius:0";w.appendChild(cl);document.body.appendChild(w);
 const c=await html2canvas(cl,{scale:2,backgroundColor:"#fff"});w.remove();
 const pdf=new window.jspdf.jsPDF({orientation:SH_LAND?"l":"p",unit:"mm",format:"a4"}),W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),m=8,iw=W-2*m,ih=c.height*iw/c.width,ph=H-2*m;let y=0,first=true;
-while(y<ih-0.5){const sh=Math.min(ph,ih-y),sc=document.createElement("canvas");sc.width=c.width;sc.height=Math.max(1,Math.round(sh*c.width/iw));sc.getContext("2d").drawImage(c,0,Math.round(y*c.width/iw),c.width,sc.height,0,0,c.width,sc.height);if(!first)pdf.addPage();pdf.addImage(sc.toDataURL("image/jpeg",.92),"JPEG",m,m,iw,sh);first=false;y+=ph}
+while(y<ih-0.5){const sh=Math.min(ph,ih-y),sc=document.createElement("canvas");sc.width=c.width;sc.height=Math.max(1,Math.round(sh*c.width/iw));sc.getContext("2d").drawImage(c,0,Math.round(y*c.width/iw),c.width,sc.height,0,0,c.width,sc.height);if(!first)pdf.addPage();pdf.addImage(sc.toDataURL("image/jpeg",.92),"JPEG",m,m,iw,sh);stamp(pdf);first=false;y+=ph}
 const name=SH_NAME+"-"+today()+".pdf",P=window.Capacitor&&window.Capacitor.Plugins;
 if(P&&P.Filesystem&&P.Share){const b64=pdf.output("datauristring").split(",")[1],r=await P.Filesystem.writeFile({path:name,data:b64,directory:"CACHE"});await P.Share.share({title:name,url:r.uri,dialogTitle:"حفظ / مشاركة PDF"});toast("تم إنشاء الملف ✔");return}
 const blob=pdf.output("blob"),file=new File([blob],name,{type:"application/pdf"});
@@ -180,7 +184,7 @@ const HH=Array.from({length:24},(_,h)=>h),MM=Array.from({length:60},(_,m)=>m),p2
 const f12=t=>{if(!t)return"--";const[h,m]=t.split(":");return p2(h%12||12)+":"+m+" "+(+h<12?"ص":"م")};
 const fvT=id=>((S.att2.find(x=>x.id==id+"_"+today())||{}).fv)||"";
 function tp(id,f,val,dis){const[h,m]=(val||"").split(":");return `<span class="tp"><select data-t="${id}|${f}|h" ${dis}><option value="">--</option>${HH.map(x=>`<option value="${p2(x)}" ${h==p2(x)?"selected":""}>${p2(x%12||12)} ${x<12?"ص":"م"}</option>`).join("")}</select><b>:</b><select data-t="${id}|${f}|m" ${dis}>${MM.map(x=>`<option value="${p2(x)}" ${(m||"00")==p2(x)?"selected":""}>${p2(x)}</option>`).join("")}</select></span>`}
-function noIn(eid,d){const e=S.emps.find(x=>x.id==eid),w=new Date(d+"T12:00").getDay();return e&&!e.guard&&w<5&&d>="2026-12-27"&&(d<today()||d==today()&&nowT()>="08:45")?"غائب":"حاضر"}
+function noIn(eid,d){if(S.meta.some(m=>m.id=="arch"&&+d.slice(0,4)<=m.year))return "حاضر";const e=S.emps.find(x=>x.id==eid),w=new Date(d+"T12:00").getDay();return e&&!e.guard&&w<5&&d>="2026-12-27"&&(d<today()||d==today()&&nowT()>="08:45")?"غائب":"حاضر"}
 function cell(e,d,i){const id=e.id+"_"+d,r=S.att2.find(x=>x.id==id)||{},h=isHol(d),lv=lvOn(e.id,d),st=h?"عطلة رسمية":(r.st||(lv?"إجازة":noIn(e.id,d))),dis=h?"disabled":"";
 return `<td class="dc ${i==V.d?"sel":""} ${st=="غائب"?"cab":st=="إجازة"||h?"clv":st=="حاضر"?"cok":""}" data-d="${i}"><select data-k="${id}" data-f="st" ${dis}>${["حاضر","غائب","إجازة","مهمة رسمية"].map(o=>`<option ${o==st?"selected":""}>${o}</option>`).join("")}${h?"<option selected>عطلة رسمية</option>":""}</select>${lv&&lv.sub?`<small class="sb">البديل: ${esc(ename(lv.sub))}</small>`:""}${fvLbl(r)?`<small class="fvb">${fvLbl(r)}</small>`:""}${r.in||r.out?`<div class="ts">⏰ ${f12(r.in)} ← ${f12(r.out)}</div>`:""}<div class="tl2"><small>حضور</small>${tp(id,"in",r.in,dis)}</div><div class="tl2"><small>انصراف</small>${tp(id,"out",r.out,dis)}</div><input data-k="${id}" data-f="note" placeholder="تصحيح/ملاحظة..." value="${esc(r.note||"")}" ${dis}>${r.off?`<small class="no">⚠️ بدون نت (وقت الهاتف)</small>`:""}</td>`}
 function saveWeek(q){const m={};document.querySelectorAll("[data-k]").forEach(el=>{if(el.disabled)return;(m[el.dataset.k]=m[el.dataset.k]||{})[el.dataset.f]=el.value});
@@ -325,6 +329,40 @@ function noDev(id){if(confirm("تأكيد؟")){del("devices",id);go("fp")}}
 function enter(i){localStorage.removeItem("emp");localStorage.setItem("in","1");ri=i;role=ROLES[i];document.body.classList.toggle("nodel",i!=1);T_LOGIN=Date.now();NSEEN=+localStorage.getItem("nseen")||T_LOGIN;$("lock").hidden=true;$("app").hidden=false;$("dt").textContent=me(i).t;$("dn").textContent=me(i).n.join(" / ");$("gen").value=genText();nav();net();enablePush(true);if(ri==4){document.querySelectorAll(".tl .bt.y").forEach(b=>b.hidden=true);go("eatt")}else go("att")}
 function nav(){$("nav").innerHTML=visTabs().map(t=>`<button class="tb ${t[0]==tab?"on":""}" onclick="saveWeek(1);go('${t[0]}')">${t[1]}</button>`).join("")}
 function go(t){IMG=null;tab=t;dirty=false;nav();stopCam();$("v").innerHTML=VIEWS[t]();if(t=="face"||t=="fp"||t=="eatt")loadFace()}
+
+// ===== الأرشيف =====
+let AY=0,AM="",EXPORTED=0;
+VIEWS.arc=()=>{AY=AY||+today().slice(0,4);AM=AM||addD(today().slice(0,7)+"-01",-1).slice(0,7);setTimeout(showScans);
+return `<div class="card"><h2>📷 أرشفة سجل الغياب الورقي</h2><div class="row"><label>تاريخ السجل <input type="date" id="scd" value="${AM}-01"></label><label class="bt b">تصوير / اختيار صورة<input type="file" accept="image/*" capture="environment" hidden onchange="addScan(this)"></label></div></div>
+<div class="card"><h2>الأرشيف الشهري</h2><input type="month" value="${AM}" onchange="AM=this.value;showScans()"><div id="scl"></div></div>
+<div class="card"><h2>📦 أرشفة سنة كاملة</h2><input type="number" value="${AY}" onchange="AY=+this.value;EXPORTED=0;go('arc')"><button class="bt o" onclick="exportYear()">تصدير PDF للسنة ${AY}</button>${ri==1&&AY<+today().slice(0,4)?`<button class="bt rd" onclick="clearYear()">🗑 حذف بيانات ${AY} لبدء سنة جديدة</button>`:""}</div>`};
+const getScans=async pre=>(await DB.collection("scans").where("date",">=",pre).where("date","<=",pre+"~").get()).docs.map(d=>d.data()).sort((a,b)=>a.date.localeCompare(b.date));
+async function showScans(){const box=$("scl");if(!box)return;box.innerHTML="⏳";try{const L=await getScans(AM);box.innerHTML=L.map(x=>`<div style="margin-top:10px"><b>${x.date}</b><img src="${x.img}" style="width:100%">${ri==1?`<button class="bt rd" onclick="delScan('${x.id}')">🗑 مسح</button>`:""}</div>`).join("")||`<p class="mu">لا توجد صور لهذا الشهر</p>`}catch(e){box.innerHTML="❌ تعذر التحميل، تأكد من الإنترنت"}}
+async function addScan(inp){const f=inp.files[0],date=$("scd").value;if(!f||!date)return;try{toast("⏳ جارٍ الحفظ...");const im=await createImageBitmap(f),k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);let q=.75,img=c.toDataURL("image/jpeg",q);while(img.length>900000&&q>.2){q-=.1;img=c.toDataURL("image/jpeg",q)}
+const id=uid();await DB.collection("scans").doc(id).set({id,date,img,by:role,ts:Date.now()});AM=date.slice(0,7);go("arc");toast("تم حفظ الصورة ✔")}catch(e){toast("❌ لم تُحفظ الصورة",5000)}inp.value=""}
+async function delScan(id){if(ri==1&&confirm("مسح الصورة؟")){await DB.collection("scans").doc(id).delete();showScans()}}
+async function exportYear(){const y=String(AY),inY=x=>String(x.date||"").startsWith(y),by=(a,b)=>String(a.date).localeCompare(String(b.date));
+try{toast("⏳ جارٍ تجهيز الملف، لا تغلق التطبيق...",15000);const scans=await getScans(y);
+const have=new Map(S.att2.filter(inY).map(x=>[x.id,x]));
+for(let d=y+"-01-01";d<=today()&&d.startsWith(y);d=addD(d,1)){const w=new Date(d+"T12:00").getDay();if(d<"2026-12-27"||w>4||isHol(d))continue;S.emps.filter(e=>!e.guard).forEach(e=>{const id=e.id+"_"+d,x=have.get(id);if(!x||!x.st)have.set(id,{...x,id,eid:e.id,date:d,st:lvOn(e.id,d)?"إجازة":noIn(e.id,d)})})}
+const att=[...have.values()].sort(by),sum=S.emps.map(e=>{const a=att.filter(x=>x.eid==e.id),n=t=>a.filter(x=>x.st==t).length;return[e.name,n("حاضر"),n("غائب"),n("إجازة"),n("مهمة رسمية")]});
+const secs=[["ملخص الموظفين",["الاسم","حضور","غياب","إجازة","مهمة"],sum],
+["سجل الحضور والغياب",["التاريخ","الاسم","الحالة","حضور","انصراف","ملاحظة"],att.map(x=>[x.date,ename(x.eid),x.st||"",x.in||"",x.out||"",(x.note||"")+(x.off?" (بدون نت)":"")])],
+["سجل الإجازات",["التاريخ","الاسم","النوع","المدة"],S.lv.filter(inY).sort(by).map(l=>[l.date,ename(l.eid),KIND[l.kind]||l.kind,l.kind=="hourly"?(l.amt||"")+" ساعة":lvDays(l)+" يوم"])],
+["المسودات والمطالعات والتقارير",["التاريخ","النوع","النص"],S.notes.filter(inY).sort(by).map(n=>[n.date,NKS[n.type||"study"],n.text])]];
+const pages=[];secs.forEach(([t,h,rows])=>{for(let i=0;i<Math.max(1,rows.length);i+=22)pages.push(`<h2>قائمقامية قضاء السماوة — ${t} ${y}</h2><table style="width:100%;border-collapse:collapse;font-size:13px"><tr>${h.map(x=>`<th style="border:1px solid #555;padding:4px">${x}</th>`).join("")}</tr>${rows.slice(i,i+22).map(z=>`<tr>${z.map(v=>`<td style="border:1px solid #555;padding:4px">${esc(String(v))}</td>`).join("")}</tr>`).join("")}</table>`)});
+scans.forEach(x=>pages.push(`<h2>السجل الورقي ${x.date}</h2><img src="${x.img}" style="max-width:100%;max-height:980px">`));
+const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"});let first=true;
+for(const h of pages){const el=document.createElement("div");el.dir="rtl";el.style.cssText="position:fixed;left:-10000px;top:0;width:794px;padding:24px;background:#fff;color:#000";el.innerHTML=h;document.body.appendChild(el);await Promise.all([...el.querySelectorAll("img")].map(i=>i.decode()));const c=await html2canvas(el,{scale:1.3,backgroundColor:"#fff"});el.remove();if(!first)pdf.addPage();first=false;const k=Math.min(210/c.width,283/c.height);pdf.addImage(c.toDataURL("image/jpeg",.8),"JPEG",0,7,c.width*k,c.height*k);stamp(pdf)}
+const name="archive-"+y+".pdf",P=window.Capacitor&&Capacitor.Plugins;
+if(P&&P.Filesystem&&P.Share){const x=await P.Filesystem.writeFile({path:name,data:pdf.output("datauristring").split(",")[1],directory:"CACHE"});await P.Share.share({title:name,url:x.uri,dialogTitle:"حفظ / مشاركة PDF"})}else pdf.save(name);
+EXPORTED=AY;toast("تم إنشاء الملف ✔")}catch(e){toast("❌ تعذر التصدير",5000)}}
+async function clearYear(){const y=String(AY);if(ri!=1||AY>=+today().slice(0,4))return;if(EXPORTED!=AY)return toast("صدّر PDF لهذه السنة أولاً",5000);
+if(!confirm("هل حفظت ملف PDF وفتحته وتأكدت منه؟")||!confirm("سيُحذف حضور وملاحظات وحركات وصور "+y+" نهائياً. متابعة؟"))return;
+try{const sc=await getScans(y);for(const x of sc)await DB.collection("scans").doc(x.id).delete();
+put("meta",{id:"arch",year:AY});["att2","notes","mov"].forEach(c=>S[c].filter(x=>String(x.date||"").startsWith(y)).forEach(x=>del(c,x.id)));go("arc");toast("تم الحذف، الإجازات والموظفين باقية",5000)}catch(e){toast("❌ لم يكتمل الحذف",5000)}}
+const CREDIT="تطوير وفكرة وتصميم: حسين عبد المجيد — شركة amuli92";
+function stamp(pdf){const c=document.createElement("canvas");c.width=1200;c.height=60;const g=c.getContext("2d");g.direction="rtl";g.textAlign="center";g.textBaseline="middle";g.font="bold 30px Cairo,Tahoma,sans-serif";g.fillStyle="#333";g.fillText(CREDIT,600,30);const u=c.toDataURL("image/png"),W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight();pdf.addImage(u,"PNG",W/2-50,1,100,5);pdf.addImage(u,"PNG",W/2-50,H-6,100,5)}
 const offA=firebase.auth().onAuthStateChanged(u=>{offA();if(!u)document.querySelector("#lock .card").style.visibility="";if(!u||!$("app").hidden)return;const i=KEYS.indexOf((u.email||"").split("@")[0]);if(i>=0)enter(i)});
 </script><div id="clk" style="display:none;position:fixed;inset:0;z-index:9999;background:#fff;color:#7f1d1d;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:20px"><b>⛔ خطأ بالوقت</b><p id="clkm"></p><button id="clks" style="font:inherit;padding:12px 24px;border-radius:30px;border:0;background:#4f7df0;color:#fff">فتح إعدادات الوقت</button></div>
 <script>(()=>{if(!(window.Capacitor&&Capacitor.isNativePlatform()))return;const C=Capacitor.registerPlugin("Clock"),box=document.getElementById("clk");
