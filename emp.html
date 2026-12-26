@@ -19,29 +19,41 @@ let uid,dev,busy=false,done=false,models;
 const now=()=>{const t=new Date(Date.now()+108e5);return{date:t.toISOString().slice(0,10),time:t.toISOString().slice(11,16),day:t.getUTCDay()}};
 const say=t=>$("msg").textContent=t;
 const isOpen=()=>{const n=now();return n.day<5&&n.time>="08:10"&&n.time<"08:45"};
-app.auth().onAuthStateChanged(u=>{if(!u){app.auth().signInAnonymously().catch(()=>say("❌ تعذر الاتصال"));return}uid=u.uid;
-DB.collection("devices").doc(uid).onSnapshot(s=>{dev=s.data();show()},()=>say("❌ تعذر الاتصال بقاعدة البيانات"))});
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},keep=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+dev=load("dev")||undefined;
+app.auth().onAuthStateChanged(u=>{if(!u){app.auth().signInAnonymously().catch(()=>{if(!dev)say("❌ تحتاج إنترنت أول مرة")});return}uid=u.uid;
+DB.collection("devices").doc(uid).onSnapshot({includeMetadataChanges:true},s=>{if(!s.exists&&s.metadata.fromCache&&(dev||!navigator.onLine))return;dev=s.data();keep("dev",dev||null);show();flush()},()=>say("❌ تعذر الاتصال بقاعدة البيانات"))});
+const limit=p=>Promise.race([p,new Promise((_,f)=>setTimeout(()=>f("timeout"),8000))]);
+async function faceData(){if(navigator.onLine&&uid)try{const e=(await limit(DB.collection("emps").doc(dev.eid).get())).data();if(e&&e.face2)keep("face",{eid:dev.eid,v:e.face2})}catch(x){}const c=load("face");return c&&c.eid==dev.eid?c.v:null}
+async function flush(){const q=load("q");if(!q||!uid||!navigator.onLine)return;const ref=DB.collection("att2").doc(q.id);
+try{await limit(ref.set(q));localStorage.removeItem("q")}catch(e){try{if((await limit(ref.get())).exists||e.code=="permission-denied")localStorage.removeItem("q")}catch(x){}}}
+addEventListener("online",()=>flush().then(show));
+if(dev)setTimeout(show);
 async function show(){if(busy)return;$("reg").hidden=!!dev;$("act").hidden=true;
 if(!dev)return say("اكتب اسمك لربط الهاتف، مرة واحدة فقط");
 $("who").textContent=dev.name;
 if(!dev.ok)return say("⏳ بانتظار موافقة مسؤول الموظفين");
 $("act").hidden=false;const n=now();
-try{const r=await DB.collection("att2").doc(dev.eid+"_"+n.date).get();done=r.exists}catch(e){done=false}
+const id=dev.eid+"_"+n.date,q=load("q");done=localStorage.getItem("last")==id||!!(q&&q.id==id);
+if(!done&&navigator.onLine&&uid)try{done=(await limit(DB.collection("att2").doc(id).get())).exists}catch(e){}
+if(navigator.onLine)faceData();
 document.querySelectorAll("#act button").forEach(b=>b.disabled=done||!isOpen());
-say(done?"✅ تم تسجيل حضورك لهذا اليوم":isOpen()?"اختر طريقة التسجيل":"🔒 التسجيل مغلق الآن")}
+say(done?(q&&q.id==id?"✅ سُجّل على الهاتف، وينرسل من يرجع النت":"✅ تم تسجيل حضورك لهذا اليوم"):isOpen()?"اختر طريقة التسجيل":"🔒 التسجيل مغلق الآن")}
 setInterval(()=>{if(!busy&&dev&&dev.ok)show()},30000);
 async function register(){const name=$("nm").value.trim();if(!name)return;try{await DB.collection("devices").doc(uid).set({id:uid,name,ok:false,ts:Date.now()})}catch(e){say("❌ تعذر إرسال الطلب")}}
-async function face(){const e=(await DB.collection("emps").doc(dev.eid).get()).data();if(!e||!e.face2)throw"لم يسجل مسؤول الموظفين وجهك بعد";
+async function face(){const v2=await faceData();if(!v2)throw"ماكو بصمة وجه محفوظة، افتح الشاشة مرة والنت شغال";
 say("⏳ انظر إلى الكاميرا...");models=models||Promise.all([faceapi.nets.tinyFaceDetector,faceapi.nets.faceLandmark68Net,faceapi.nets.faceRecognitionNet].map(m=>m.loadFromUri("models")));
 try{await models}catch(x){models=null;throw"تعذر تحميل نماذج الوجه"}
 const v=$("vid"),st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}});v.srcObject=st;v.hidden=false;
-try{await v.play();for(let i=0;i<8;i++){const r=await faceapi.detectSingleFace(v,new faceapi.TinyFaceDetectorOptions({inputSize:320})).withFaceLandmarks().withFaceDescriptor();if(r&&faceapi.euclideanDistance(r.descriptor,e.face2)<.5)return;await new Promise(f=>setTimeout(f,500))}throw"الوجه لا يطابق"}finally{st.getTracks().forEach(t=>t.stop());v.hidden=true}}
+try{await v.play();for(let i=0;i<8;i++){const r=await faceapi.detectSingleFace(v,new faceapi.TinyFaceDetectorOptions({inputSize:320})).withFaceLandmarks().withFaceDescriptor();if(r&&faceapi.euclideanDistance(r.descriptor,v2)<.5)return;await new Promise(f=>setTimeout(f,500))}throw"الوجه لا يطابق"}finally{st.getTracks().forEach(t=>t.stop());v.hidden=true}}
 async function finger(){if(!(window.Capacitor&&Capacitor.isNativePlatform()))throw"بصمة الإصبع تعمل داخل التطبيق فقط";
 const P=Capacitor.registerPlugin("BiometricAuthNative");const r=await P.checkBiometry();if(!r.isAvailable)throw"لا توجد بصمة مفعلة بالهاتف";
 await P.internalAuthenticate({reason:"تسجيل الحضور",cancelTitle:"إلغاء",allowDeviceCredential:false})}
 async function go(m){if(busy||done||!isOpen())return;busy=true;document.querySelectorAll("#act button").forEach(b=>b.disabled=true);let err="";
 try{if(m=="face")await face();if(m=="fp")await finger();const n=now(),id=dev.eid+"_"+n.date;
-await DB.collection("att2").doc(id).set({id,eid:dev.eid,date:n.date,st:"حاضر",in:n.time,out:"",note:m?"":"تسجيل اعتيادي",fv:m?n.time:"",fvm:m,fvd:"",by:"الموظف"})}
+const rec={id,eid:dev.eid,date:n.date,st:"حاضر",in:n.time,out:"",note:m?"":"تسجيل اعتيادي",fv:m?n.time:"",fvm:m,fvd:"",by:"الموظف",off:false};
+let sent=false;if(navigator.onLine&&uid)try{await limit(DB.collection("att2").doc(id).set(rec));sent=true}catch(x){if(x!="timeout")throw x}
+if(!sent)keep("q",{...rec,off:true,ts:Date.now()});localStorage.setItem("last",id)}
 catch(e){err=typeof e=="string"?e:"تعذر التسجيل"}
 busy=false;await show();if(err)say("❌ "+err)}
 </script></body></html>
