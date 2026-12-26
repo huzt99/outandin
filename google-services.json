@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "221743078655",
+    "firebase_url": "https://inadnout-f3368-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "inadnout-f3368",
+    "storage_bucket": "inadnout-f3368.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:221743078655:android:b97dbf9e46d39f26b700ca",
+        "android_client_info": {
+          "package_name": "com.inout.iq"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB76hSBsxMa3WXLkOIOgZABOFqXvFLmqx4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
