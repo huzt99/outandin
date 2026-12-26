@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [index.html, icon.png, face-api.min.js, google-services.json, .github/workflows/build-apk.yml]
+    paths: [index.html, emp.html, icon.png, face-api.min.js, google-services.json, .github/workflows/build-apk.yml]
 permissions:
   contents: write
 jobs:
@@ -23,7 +23,7 @@ jobs:
       - name: Prepare app
         run: |
           mkdir -p app/www/models
-          cp index.html face-api.min.js firebase-messaging-sw.js app/www/
+          cp index.html emp.html face-api.min.js firebase-messaging-sw.js app/www/
           cd app/www/models
           BASE=https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights
           for f in tiny_face_detector_model-weights_manifest.json tiny_face_detector_model-shard1 \
@@ -35,12 +35,12 @@ jobs:
           npm init -y
           npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/filesystem@8 @capacitor/share@8 @capacitor/push-notifications@8 @aparajita/capacitor-biometric-auth@10
           cp node_modules/@capacitor/core/dist/capacitor.js www/
-          sed -i 's|<script src="face-api.min.js"></script>|<script src="capacitor.js"></script>\n&|' www/index.html
+          sed -i 's|<script src="face-api.min.js"></script>|<script src="capacitor.js"></script>\n&|' www/index.html www/emp.html
           echo '{"appId":"com.inout.iq","appName":"الحضور والإجازات","webDir":"www"}' > capacitor.config.json
           mkdir -p www/lib
           for u in $(grep -o 'src="https://[^"]*\.js"' www/index.html | cut -d'"' -f2); do
             curl -fsSL "$u" -o "www/lib/$(basename "$u")"
-            sed -i "s|$u|lib/$(basename "$u")|" www/index.html
+            sed -i "s|$u|lib/$(basename "$u")|" www/index.html www/emp.html
           done
           npx cap add android
           sed -i 's|</manifest>|<uses-permission android:name="android.permission.CAMERA"/>\n<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n<uses-feature android:name="android.hardware.camera" android:required="false"/>\n</manifest>|' android/app/src/main/AndroidManifest.xml
