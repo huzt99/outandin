@@ -88,6 +88,7 @@ table.lt th{background:#ede9fe;color:#3b0764}table.lt td{border-color:#ddd6fe;co
 <input id="pin" type="password" inputmode="numeric" placeholder="الرمز" style="text-align:center">
 <div class="roles" id="roles"></div>
 <button class="bt b" style="width:100%" onclick="login()">دخول</button><p id="err" class="no"></p></div></div>
+<script>try{if(localStorage.getItem("in"))document.querySelector("#lock .card").style.visibility="hidden"}catch(e){}</script>
 <div id="app" hidden><div class="wrap">
 <div class="hd"><div><h1>قائمقامية قضاء السماوة</h1><p>نظام إدارة الحضور والغياب والإجازات الموحد</p></div>
 <div><div class="gold"><small id="dt">مدير الدائرة</small><br><b id="dn"></b></div>
@@ -107,7 +108,7 @@ table.lt th{background:#ede9fe;color:#3b0764}table.lt td{border-color:#ddd6fe;co
 <script>
 const FIREBASE_CONFIG={apiKey:"AIzaSyCuiPTtkgotBp90q_AEklmjvf8zXk5rSLk",authDomain:"inadnout-f3368.firebaseapp.com",projectId:"inadnout-f3368",storageBucket:"inadnout-f3368.firebasestorage.app",messagingSenderId:"221743078655",appId:"1:221743078655:web:1467b95d3dbe4f2db700ca"};
 firebase.initializeApp(FIREBASE_CONFIG);
-const KEYS=["director","manager","accounting","hr","staff"],ROLES=["مدير الدائرة","مدير الإدارة","مسؤول الحاسبة","مسؤول الموظفين","دخول الموظفين (البصمة)"];
+const KEYS=["director","manager","accounting","hr","staff"],ROLES=["مدير الدائرة","معاون مدير الإدارة ومسؤول الحاسبات","مسؤول الحاسبة","مسؤول الموظفين","دخول الموظفين (البصمة)"];
 const INFO=[{t:"مدير الدائرة",n:["الحقوقي عدي قاسم محمد الاعرجي"]},{t:"مدير الإدارة",n:["سماهر عبد الحميد","محمد عفات","باسم رزاق"]},{t:"مسؤول الحاسبة",n:["حسين عبد المجيد"]},{t:"مسؤول الموظفين",n:["ياسر عامر برغش"]},{t:"دخول الموظفين",n:["تسجيل الحضور بالبصمة"]}];let ri=0;
 const TABS=[["att","1. الحضور والانصراف"],["lv","2. سجل الإجازات المطور"],["emp","3. العناوين الوظيفية"],["grd","4. حضور الحراس"],["mov","5. سجل الحركات"],["nt","6. الملاحظات"],["face","7. بصمة الوجه"],["fp","8. بصمات الإبهام والوجه"],["eatt","9. جدول الحضور الإلكتروني"]];
 const COLS=["emps","att2","lv","notes","mov","hol","meta"];
@@ -220,11 +221,11 @@ face(){return `<div class="card"><h2>تسجيل الحضور ببصمة الوج
 eatt(){return `<div class="card"><h2>🗓️ جدول الحضور الإلكتروني</h2>${fpcam()}<p class="mu">اليوم: ${dayN()} ${today()} — اختر بصمة الإبهام أو الوجه أو الاثنين معاً، ويُسجَّل الحضور تلقائياً في سجل الحضور.</p><div class="tw"><table class="gt" style="min-width:620px"><tr><th>#</th><th>الاسم</th><th>أدخل بصمتك</th><th>الحالة</th></tr>${S.emps.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td><button class="bt o" onclick="doEatt('${e.id}','fp')">👆 أدخل بصمة إبهامك</button> <button class="bt b" onclick="doEatt('${e.id}','face')">🙂 بصمة وجهك</button></td><td><span id="ea_${e.id}">${fvLbl(fvRec(e.id),1)||"—"}</span></td></tr>`).join("")||`<tr><td colspan="4" class="mu">أضف موظفين أولاً</td></tr>`}</table></div></div>`}};
 // ===== عمليات =====
 function addL(){if(!$("le").value)return;const r={id:uid(),eid:$("le").value,kind:$("lk").value,amt:+$("la").value||1,date:$("ld").value,sub:$("ls").value==$("le").value?"":$("ls").value};put("lv",r);notify("leave","تم تسجيل إجازة "+KIND[r.kind]+" للموظف "+ename(r.eid)+" ابتداءً من "+r.date+(r.sub?" والبديل: "+ename(r.sub):""));go("lv")}
-function addN(){const t=$("nx").value.trim();if(!t)return;put("notes",{id:uid(),eid:$("ne").value,date:$("nd").value,text:t});notify("note","ملاحظة جديدة من "+INFO[ri].t+": "+t.slice(0,80));go("nt")}
+function addN(){const t=$("nx").value.trim();if(!t)return;put("notes",{id:uid(),eid:$("ne").value,date:$("nd").value,text:t});notify("note","ملاحظة جديدة من "+me(ri).t+": "+t.slice(0,80));go("nt")}
 function addM(){const c=$("mc").value.trim();if(!c)return;const mem=[...document.querySelectorAll("input[name=mm]:checked")].map(x=>x.value).join("، ");put("mov",{id:uid(),date:$("md").value,com:c,place:$("mp").value,task:$("mt").value,out:$("mo").value,back:$("mb").value,mem});notify("move","خروج لجنة «"+c+"» ("+(mem||"بدون أعضاء")+") إلى "+($("mp").value||"—")+" الساعة "+($("mo").value||nowT()));go("mov")}
 function retM(id){const m=S.mov.find(x=>x.id==id);if(m){m.back=nowT();put("mov",m);notify("move","عودة لجنة «"+m.com+"» الساعة "+m.back);go("mov")}}
 async function chPw(){const p=prompt("اكتب الرمز السري الجديد (6 أحرف/أرقام على الأقل)");if(!p)return;if(p.length<6){alert("الرمز قصير: 6 على الأقل");return}try{await firebase.auth().currentUser.updatePassword(p);toast("تم تغيير الرمز ✔")}catch(e){alert("تعذر التغيير ("+(e.code||e.message)+"). اخرج وادخل من جديد ثم أعد المحاولة")}}
-async function lockApp(){if(isNat())try{await nPush().unregister();localStorage.removeItem("fcm")}catch(e){}
+async function lockApp(){localStorage.removeItem("in");if(isNat())try{await nPush().unregister();localStorage.removeItem("fcm")}catch(e){}
 firebase.auth().signOut().finally(()=>location.reload())}
 // ===== الكاميرا =====
 function fileSig(i){const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{IMG=im;$("fm").textContent="تم تحميل الصورة: اختر الآن تسجيل الوجه أو تسجيل الحضور"};im.src=URL.createObjectURL(f)}
@@ -289,7 +290,7 @@ fmsg("✅ تم تسجيل الحضور في سجل الحضور الإلكترو
 const isStaff=()=>role==ROLES[4],visTabs=()=>isStaff()?TABS.filter(t=>t[0]=="fp"||t[0]=="eatt"):TABS;
 // ===== الإشعارات =====
 const CID=uid();let T_LOGIN=0,NSEEN=0;const NI={absent:"🚫",out:"🚪",move:"🚗",leave:"🏖️",note:"📝"};
-function notify(type,text){if(!DB)return;const r={id:uid(),ts:Date.now(),type,text,cid:CID,by:role,who:INFO[ri].n.join(" / ")};DB.collection("notif").doc(r.id).set(r).catch(()=>{});sendPush(text+" — "+role)}
+function notify(type,text){if(!DB)return;const r={id:uid(),ts:Date.now(),type,text,cid:CID,by:role,who:me(ri).n.join(" / ")};DB.collection("notif").doc(r.id).set(r).catch(()=>{});sendPush(text+" — "+role)}
 const PUSH_URL="https://notify.humj100300.workers.dev/";
 async function sendPush(text){try{const t=await firebase.auth().currentUser.getIdToken();await fetch(PUSH_URL,{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({text,from:localStorage.getItem("fcm")||""})})}catch(e){}}
 let PN=null;const nPush=()=>PN||(PN=Capacitor.registerPlugin("PushNotifications"));
@@ -304,15 +305,16 @@ if(Notification.permission!="granted"){if(silent)return;const p=await Notificati
 const reg=await navigator.serviceWorker.register("firebase-messaging-sw.js");const tk=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});if(!tk)throw 0;
 if(DB)DB.collection("tokens").doc(tk).set({id:tk,token:tk,cid:CID,ri,by:role,ts:Date.now()}).catch(()=>{});if(!silent)toast("تم تفعيل الإشعارات على هذا الجهاز ✔")}catch(e){if(!silent)toast("تعذر تفعيل إشعارات الخلفية على هذا المتصفح")}}
 function askNotif(){enablePush(false)}
-function saveGen(v){put("meta",{id:"gen",text:v});if(v.trim())notify("note",`ملاحظة عامة جديدة من ${INFO[ri].t}: ${v.slice(0,80)}`)}
+function saveGen(v){put("meta",{id:"gen",text:v});if(v.trim())notify("note",`ملاحظة عامة جديدة من ${me(ri).t}: ${v.slice(0,80)}`)}
 // ===== الدخول والتنقل =====
 
 $("roles").innerHTML=ROLES.map((r,i)=>[2,4].includes(i)?"":`<label><input type="radio" name="r" value="${r}" ${i?"":"checked"}> ${r}</label>`).join("");
 async function login(){const i=ROLES.indexOf(document.querySelector("input[name=r]:checked").value);
 try{await firebase.auth().signInWithEmailAndPassword(KEYS[i]+"@hr.local",$("pin").value)}catch(e){$("err").textContent="الرمز غير صحيح أو تعذر الاتصال ("+(e.code||e.message)+")";return}
 enter(i)}
-function enter(i){ri=i;role=ROLES[i];document.body.classList.toggle("nodel",i!=1);T_LOGIN=Date.now();NSEEN=+localStorage.getItem("nseen")||T_LOGIN;$("lock").hidden=true;$("app").hidden=false;$("dt").textContent=INFO[i].t;$("dn").textContent=INFO[i].n.join(" / ");$("gen").value=genText();nav();net();enablePush(true);if(ri==4){document.querySelectorAll(".tl .bt.y").forEach(b=>b.hidden=true);go("eatt")}else go("att")}
+const me=i=>i==1?{t:ROLES[1],n:["حسين عبد المجيد"]}:INFO[i];
+function enter(i){localStorage.setItem("in","1");ri=i;role=ROLES[i];document.body.classList.toggle("nodel",i!=1);T_LOGIN=Date.now();NSEEN=+localStorage.getItem("nseen")||T_LOGIN;$("lock").hidden=true;$("app").hidden=false;$("dt").textContent=me(i).t;$("dn").textContent=me(i).n.join(" / ");$("gen").value=genText();nav();net();enablePush(true);if(ri==4){document.querySelectorAll(".tl .bt.y").forEach(b=>b.hidden=true);go("eatt")}else go("att")}
 function nav(){$("nav").innerHTML=visTabs().map(t=>`<button class="tb ${t[0]==tab?"on":""}" onclick="saveWeek(1);go('${t[0]}')">${t[1]}</button>`).join("")}
 function go(t){IMG=null;tab=t;dirty=false;nav();stopCam();$("v").innerHTML=VIEWS[t]();if(t=="face"||t=="fp"||t=="eatt")loadFace()}
-const offA=firebase.auth().onAuthStateChanged(u=>{offA();if(!u||!$("app").hidden)return;const i=KEYS.indexOf((u.email||"").split("@")[0]);if(i>=0)enter(i)});
+const offA=firebase.auth().onAuthStateChanged(u=>{offA();if(!u)document.querySelector("#lock .card").style.visibility="";if(!u||!$("app").hidden)return;const i=KEYS.indexOf((u.email||"").split("@")[0]);if(i>=0)enter(i)});
 </script></body></html>
