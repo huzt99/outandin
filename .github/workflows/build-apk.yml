@@ -35,7 +35,13 @@ jobs:
           cp ../google-services.json android/app/
           npx cap sync android
       - name: Build
-        run: cd app/android && chmod +x gradlew && ./gradlew assembleDebug
+        run: |
+          cd app/android && chmod +x gradlew
+          for i in 1 2 3 4; do
+            ./gradlew assembleDebug && exit 0
+            echo "Retrying after $((i*90)) seconds"; sleep $((i*90))
+          done
+          exit 1
       - name: Sign with fixed key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
