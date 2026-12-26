@@ -49,11 +49,22 @@ try{await v.play();for(let i=0;i<8;i++){const r=await faceapi.detectSingleFace(v
 async function finger(){if(!(window.Capacitor&&Capacitor.isNativePlatform()))throw"بصمة الإصبع تعمل داخل التطبيق فقط";
 const P=Capacitor.registerPlugin("BiometricAuthNative");const r=await P.checkBiometry();if(!r.isAvailable)throw"لا توجد بصمة مفعلة بالهاتف";
 await P.internalAuthenticate({reason:"تسجيل الحضور",cancelTitle:"إلغاء",allowDeviceCredential:false})}
+const OFFICE=[31.307990,45.279928],RADIUS=100;
+function inOffice(){say("📍 جارٍ تحديد موقعك...");return new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(p=>{const c=p.coords,k=Math.PI/180,x=(c.longitude-OFFICE[1])*k*Math.cos(OFFICE[0]*k),y=(c.latitude-OFFICE[0])*k,m=Math.round(Math.hypot(x,y)*6371000);
+if(c.accuracy>150)no("إشارة الموقع ضعيفة، قرّب من الشباك وحاول مرة ثانية");else if(m>RADIUS)no("أنت خارج موقع الدائرة (تبعد "+m+" متر)");else ok()},e=>no(e.code==1?"اسمح للتطبيق بالوصول إلى الموقع":"تعذر تحديد الموقع، شغّل GPS"),{enableHighAccuracy:true,timeout:30000,maximumAge:0}))}
 async function go(m){if(busy||done||!isOpen())return;busy=true;document.querySelectorAll("#act button").forEach(b=>b.disabled=true);let err="";
-try{if(m=="face")await face();if(m=="fp")await finger();const n=now(),id=dev.eid+"_"+n.date;
+try{await inOffice();if(m=="face")await face();if(m=="fp")await finger();const n=now(),id=dev.eid+"_"+n.date;
 const rec={id,eid:dev.eid,date:n.date,st:"حاضر",in:n.time,out:"",note:m?"":"تسجيل اعتيادي",fv:m?n.time:"",fvm:m,fvd:"",by:"الموظف",off:false};
 let sent=false;if(navigator.onLine&&uid)try{await limit(DB.collection("att2").doc(id).set(rec));sent=true}catch(x){if(x!="timeout")throw x}
 if(!sent)keep("q",{...rec,off:true,ts:Date.now()});localStorage.setItem("last",id)}
 catch(e){err=typeof e=="string"?e:"تعذر التسجيل"}
 busy=false;await show();if(err)say("❌ "+err)}
-</script></body></html>
+</script><div id="clk" style="display:none;position:fixed;inset:0;z-index:9999;background:#fff;color:#7f1d1d;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:20px"><b>⛔ خطأ بالوقت</b><p id="clkm"></p><button id="clks" style="font:inherit;padding:12px 24px;border-radius:30px;border:0;background:#4f7df0;color:#fff">فتح إعدادات الوقت</button></div>
+<script>(()=>{if(!(window.Capacitor&&Capacitor.isNativePlatform()))return;const C=Capacitor.registerPlugin("Clock"),box=document.getElementById("clk");
+async function chk(){try{const r=await C.check();let m="";const b=JSON.parse(localStorage.getItem("clk")||"null");
+if(!r.auto)m="فعّل (التاريخ والوقت التلقائي) من إعدادات الهاتف";
+else if(!navigator.onLine&&b&&r.elapsed>=b.e&&Math.abs(Date.now()-b.w-(r.elapsed-b.e))>120000)m="ساعة الهاتف غير صحيحة، شغّل الإنترنت حتى تتصحح";
+else if(navigator.onLine)localStorage.setItem("clk",JSON.stringify({w:Date.now(),e:r.elapsed}));
+document.getElementById("clkm").textContent=m;box.style.display=m?"flex":"none"}catch(e){}}
+document.getElementById("clks").onclick=()=>C.open();chk();setInterval(chk,3000)})();</script>
+</body></html>
