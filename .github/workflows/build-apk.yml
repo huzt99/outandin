@@ -33,6 +33,14 @@ jobs:
           npx cap add android
           sed -i 's|</manifest>|<uses-permission android:name="android.permission.CAMERA"/>\n<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n<uses-feature android:name="android.hardware.camera" android:required="false"/>\n</manifest>|' android/app/src/main/AndroidManifest.xml
           cp ../google-services.json android/app/
+          RES=android/app/src/main/res
+          for d in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do
+            IFS=: read n s f <<< "$d"
+            convert ../icon.png -resize ${s}x${s} $RES/mipmap-$n/ic_launcher.png
+            cp $RES/mipmap-$n/ic_launcher.png $RES/mipmap-$n/ic_launcher_round.png
+            convert ../icon.png -resize $((f*60/100))x$((f*60/100)) -background '#F5BE23' -gravity center -extent ${f}x${f} $RES/mipmap-$n/ic_launcher_foreground.png
+          done
+          sed -i 's/#FFFFFF/#F5BE23/I' $RES/values/ic_launcher_background.xml
           npx cap sync android
       - name: Build
         run: |
