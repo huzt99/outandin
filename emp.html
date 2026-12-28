@@ -6,12 +6,15 @@ button{background:#4f7df0;color:#fff;border:0}button:disabled{opacity:.4}video{w
 <main><div style="text-align:center;font-size:12px;font-weight:700;padding:6px;color:#5b21b6">تطوير وفكرة وتصميم: حسين عبد المجيد — شركة amuli92</div><h2>🕗 تسجيل حضور الموظف</h2><p id="who"></p><p id="msg">⏳ جارٍ الاتصال...</p>
 <div id="reg" hidden><input id="nm" placeholder="اسمك الثلاثي"><button onclick="register()">إرسال طلب ربط هذا الهاتف</button></div>
 <div id="act" hidden><video id="vid" autoplay playsinline muted hidden></video><button onclick="go('face')">🙂 بصمة الوجه</button><button onclick="go('fp')">👆 بصمة الإصبع</button><button onclick="go('')">📝 تسجيل اعتيادي</button></div>
-<p><small>الدوام: 8:10 إلى 8:45 صباحاً</small></p><a href="index.html?admin">دخول الإدارة</a><div style="text-align:center;font-size:12px;font-weight:700;padding:6px;color:#5b21b6">تطوير وفكرة وتصميم: حسين عبد المجيد — شركة amuli92</div></main>
+<p><small>الدوام: 8:10 إلى 8:45 صباحاً</small></p><button onclick="checkUpdate()">⬇️ تحديث البرنامج</button><a href="index.html?admin">دخول الإدارة</a><div style="text-align:center;font-size:12px;font-weight:700;padding:6px;color:#5b21b6">تطوير وفكرة وتصميم: حسين عبد المجيد — شركة amuli92</div></main>
 <script src="face-api.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+const BUILD="__BUILD__";
+async function checkUpdate(){try{const x=await(await fetch("https://api.github.com/repos/huzt99/outandin/releases/latest",{cache:"no-store"})).json(),v=+String(x.tag_name||"").replace(/\D/g,""),a=(x.assets||[]).find(a=>a.name.endsWith(".apk"));
+if(!v||!a)return alert("ماكو إصدار منشور");if(v<=(+BUILD||0))return alert("عندك أحدث إصدار (v"+v+")");if(confirm("يوجد إصدار أحدث v"+v+"، تنزيله؟"))location.href=a.browser_download_url}catch(e){alert("تعذر التحقق، تأكد من الإنترنت")}}
 localStorage.setItem("emp","1");
 const app=firebase.initializeApp({apiKey:"AIzaSyCuiPTtkgotBp90q_AEklmjvf8zXk5rSLk",authDomain:"inadnout-f3368.firebaseapp.com",projectId:"inadnout-f3368",appId:"1:221743078655:web:1467b95d3dbe4f2db700ca"},"emp");
 const DB=app.firestore(),$=i=>document.getElementById(i),p2=n=>String(n).padStart(2,"0");
