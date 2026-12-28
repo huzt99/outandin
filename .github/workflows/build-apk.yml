@@ -24,6 +24,7 @@ jobs:
         run: |
           mkdir -p app/www/models
           cp index.html emp.html face-api.min.js firebase-messaging-sw.js app/www/
+          sed -i "s/__BUILD__/${{ github.run_number }}/" app/www/index.html app/www/emp.html
           cd app/www/models
           BASE=https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights
           for f in tiny_face_detector_model-weights_manifest.json tiny_face_detector_model-shard1 \
