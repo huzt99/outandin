@@ -5,8 +5,9 @@ button,input{font:inherit;font-weight:700;width:100%;box-sizing:border-box;borde
 button{background:#4f7df0;color:#fff;border:0}button:disabled{opacity:.4}video{width:100%;border-radius:12px}[hidden]{display:none!important}a{color:#5b21b6}</style></head><body>
 <main><div style="text-align:center;font-size:12px;font-weight:700;padding:6px;color:#5b21b6">تطوير وفكرة وتصميم: حسين عبد المجيد — شركة amuli92</div><h2>🕗 تسجيل حضور الموظف</h2><p id="who"></p><p id="msg">⏳ جارٍ الاتصال...</p>
 <div id="reg" hidden><input id="nm" placeholder="اسمك الثلاثي"><button onclick="register()">إرسال طلب ربط هذا الهاتف</button></div>
+<button id="link" hidden onclick="location.hash='reg'">📱 إضافة (ربط) هذا الهاتف</button><button id="toatt" hidden onclick="location.hash=''">🕗 تسجيل حضور الموظف</button>
 <div id="act" hidden><video id="vid" autoplay playsinline muted hidden></video><button onclick="go('face')">🙂 بصمة الوجه</button><button onclick="go('fp')">👆 بصمة الإصبع</button><button onclick="go('')">📝 تسجيل اعتيادي</button></div>
-<p><small>الدوام: 8:10 إلى 8:45 صباحاً</small></p><button onclick="checkUpdate()">⬇️ تحديث البرنامج</button><a href="index.html?admin">دخول الإدارة</a><div style="text-align:center;font-size:12px;font-weight:700;padding:6px;color:#5b21b6">تطوير وفكرة وتصميم: حسين عبد المجيد — شركة amuli92</div></main>
+<p><small>التسجيل: 8:05 إلى 8:45 صباحاً</small></p><button onclick="checkUpdate()">⬇️ تحديث البرنامج</button><a href="tel:+9647813980607" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;width:100%;margin-bottom:8px;padding:11px;border-radius:30px;border:2px solid #16a34a;color:#166534;font-weight:700;background:#f0fdf4">📞 اتصال بمسؤول الموظفين والغيابات</a><a href="tel:+9647862597668" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;width:100%;margin-bottom:8px;padding:11px;border-radius:30px;border:2px solid #16a34a;color:#166534;font-weight:700;background:#f0fdf4">📞 اتصال بمعاون مدير الإدارة</a><a href="index.html?admin">دخول الإدارة</a><div style="text-align:center;font-size:12px;font-weight:700;padding:6px;color:#5b21b6">تطوير وفكرة وتصميم: حسين عبد المجيد — شركة amuli92</div></main>
 <script src="face-api.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -16,12 +17,13 @@ const BUILD="__BUILD__";
 async function checkUpdate(){try{const x=await(await fetch("https://api.github.com/repos/huzt99/outandin/releases/latest",{cache:"no-store"})).json(),v=+String(x.tag_name||"").replace(/\D/g,""),a=(x.assets||[]).find(a=>a.name.endsWith(".apk"));
 if(!v||!a)return alert("ماكو إصدار منشور");if(v<=(+BUILD||0))return alert("عندك أحدث إصدار (v"+v+")");if(confirm("يوجد إصدار أحدث v"+v+"، تنزيله؟"))location.href=a.browser_download_url}catch(e){alert("تعذر التحقق، تأكد من الإنترنت")}}
 localStorage.setItem("emp","1");
+addEventListener("hashchange",()=>show());
 const app=firebase.initializeApp({apiKey:"AIzaSyCuiPTtkgotBp90q_AEklmjvf8zXk5rSLk",authDomain:"inadnout-f3368.firebaseapp.com",projectId:"inadnout-f3368",appId:"1:221743078655:web:1467b95d3dbe4f2db700ca"},"emp");
 const DB=app.firestore(),$=i=>document.getElementById(i),p2=n=>String(n).padStart(2,"0");
 let uid,dev,busy=false,done=false,models;
 const now=()=>{const t=new Date(Date.now()+108e5);return{date:t.toISOString().slice(0,10),time:t.toISOString().slice(11,16),day:t.getUTCDay()}};
 const say=t=>$("msg").textContent=t;
-const isOpen=()=>{const n=now();return n.day<5&&n.time>="08:10"&&n.time<"08:45"};
+const isOpen=()=>{const n=now();return n.day<5&&n.time>="08:05"&&n.time<"08:45"};
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},keep=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 dev=load("dev")||undefined;
 app.auth().onAuthStateChanged(u=>{if(!u){app.auth().signInAnonymously().catch(()=>{if(!dev)say("❌ تحتاج إنترنت أول مرة")});return}uid=u.uid;
@@ -32,10 +34,11 @@ async function flush(){const q=load("q");if(!q||!uid||!navigator.onLine)return;c
 try{await limit(ref.set(q));localStorage.removeItem("q")}catch(e){try{if((await limit(ref.get())).exists||e.code=="permission-denied")localStorage.removeItem("q")}catch(x){}}}
 addEventListener("online",()=>flush().then(show));
 if(dev)setTimeout(show);
-async function show(){if(busy)return;$("reg").hidden=!!dev;$("act").hidden=true;
-if(!dev)return say("اكتب اسمك لربط الهاتف، مرة واحدة فقط");
+async function show(){if(busy)return;const REG=location.hash=="#reg";$("reg").hidden=!(REG&&!dev);$("link").hidden=REG||!!dev;$("toatt").hidden=!REG;$("act").hidden=true;
+if(!dev)return say(REG?"اكتب اسمك لربط الهاتف، مرة واحدة فقط":"هذا الهاتف غير مربوط، اربطه أولاً");
 $("who").textContent=dev.name;
 if(!dev.ok)return say("⏳ بانتظار موافقة مسؤول الموظفين");
+if(REG)return say("✅ هذا الهاتف مربوط");
 $("act").hidden=false;const n=now();
 const id=dev.eid+"_"+n.date,q=load("q");done=localStorage.getItem("last")==id||!!(q&&q.id==id);
 if(!done&&navigator.onLine&&uid)try{done=(await limit(DB.collection("att2").doc(id).get())).exists}catch(e){}

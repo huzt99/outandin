@@ -86,13 +86,16 @@ table.lt th{background:#ede9fe;color:#3b0764}table.lt td{border-color:#ddd6fe;co
 @media print{body::before,body::after{content:"تطوير وفكرة وتصميم: حسين عبد المجيد — شركة amuli92";position:fixed;left:0;right:0;text-align:center;font-size:11px;color:#333}body::before{top:0}body::after{bottom:0}}
 </style></head><body>
 <div id="lock"><div class="card"><div style="font-size:44px">🏛️</div><h1>قائمقامية قضاء السماوة</h1><p class="mu">نظام الحضور والإجازات — أدخل الرمز للدخول</p>
-<button class="bt o" onclick="location.href='emp.html'" style="width:100%;margin-bottom:10px">🕗 تسجيل حضور الموظف</button>
+<button class="bt o" onclick="location.href='emp.html#reg'" style="width:100%;margin-bottom:10px">📱 إضافة (ربط) هذا الهاتف</button>
+<button id="attb" class="bt o" onclick="location.href='emp.html'" style="width:100%;margin-bottom:10px">🕗 تسجيل حضور الموظف (8:05 – 8:45)</button>
+<a href="tel:+9647813980607" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;width:100%;margin-bottom:8px;padding:11px;border-radius:30px;border:2px solid #16a34a;color:#166534;font-weight:700;background:#f0fdf4">📞 اتصال بمسؤول الموظفين والغيابات</a><a href="tel:+9647862597668" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;width:100%;margin-bottom:8px;padding:11px;border-radius:30px;border:2px solid #16a34a;color:#166534;font-weight:700;background:#f0fdf4">📞 اتصال بمعاون مدير الإدارة</a>
 <div style="text-align:center;font-size:12px;font-weight:700;padding:6px;color:#5b21b6">تطوير وفكرة وتصميم: حسين عبد المجيد — شركة amuli92</div>
 <button class="bt o" style="width:100%;margin-bottom:10px" onclick="checkUpdate()">⬇️ تحديث البرنامج</button>
 <input id="pin" type="password" inputmode="numeric" placeholder="الرمز" style="text-align:center">
 <div class="roles" id="roles"></div>
 <button class="bt b" style="width:100%" onclick="login()">دخول</button><p id="err" class="no"></p></div></div>
 <script>try{if(localStorage.getItem("in"))document.querySelector("#lock .card").style.visibility="hidden"}catch(e){}</script>
+<script>(()=>{const f=()=>{const t=new Date(Date.now()+108e5),h=t.toISOString().slice(11,16),b=document.getElementById("attb"),ok=t.getUTCDay()<5&&h>="08:05"&&h<"08:45";b.disabled=!ok;b.style.opacity=ok?1:.4};f();setInterval(f,5000)})();</script>
 <div id="app" hidden>
 <div style="text-align:center;font-size:12px;font-weight:700;padding:6px;color:#5b21b6">تطوير وفكرة وتصميم: حسين عبد المجيد — شركة amuli92</div><div class="wrap">
 <div class="hd"><div><h1>قائمقامية قضاء السماوة</h1><p>نظام إدارة الحضور والغياب والإجازات الموحد</p></div>
